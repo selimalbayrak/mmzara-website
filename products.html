@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MMZARA Metal Ürün Kataloğu - Alüminyum, zamak ve paslanmaz çelik kapı kolları, menteşeler, kilit ve barel sistemleri, mobilya kulpları ve yapı kimyasalları.">
+    <title>Ürünler &amp; Online Katalog | MMZARA METAL</title>
+    <link rel="icon" type="image/png" href="public/images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="ecommerce.css">
+</head>
+<body>
+    <!-- Header / Navbar -->
+    <header class="main-header scrolled" id="header">
+        <div class="header-container">
+            <a href="index.html" class="logo-link-img" id="logo-link">
+                <img src="public/images/logo.png" alt="MMZARA METAL" class="logo-img">
+                <div class="logo-text-group">
+                    <span class="logo-text">MMZARA</span>
+                    <span class="logo-subtext">METAL</span>
+                </div>
+            </a>
+
+            <nav class="nav-menu" id="nav-menu">
+                <ul>
+                    <li><a href="index.html#about" class="nav-link" data-tr="Hakkımızda" data-ar="من نحن" data-en="About Us">Hakkımızda</a></li>
+                    <li><a href="products.html" class="nav-link active" data-tr="Ürünler" data-ar="المنتجات" data-en="Products">Ürünler</a></li>
+                    <li><a href="index.html#why-us" class="nav-link" data-tr="Neden Biz?" data-ar="لماذا نحن؟" data-en="Why Us?">Neden Biz?</a></li>
+                    <li><a href="index.html#contact" class="nav-link" data-tr="İletişim" data-ar="اتصل بنا" data-en="Contact">İletişim</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <div class="lang-switcher" id="lang-switcher">
+                    <button type="button" class="lang-btn active" id="lang-tr" data-lang="tr">TR</button>
+                    <span class="lang-divider">|</span>
+                    <button type="button" class="lang-btn" id="lang-en" data-lang="en">EN</button>
+                    <span class="lang-divider">|</span>
+                    <button type="button" class="lang-btn" id="lang-ar" data-lang="ar">AR</button>
+                </div>
+                <button type="button" class="cart-nav-btn" id="cart-open-btn" aria-label="Sepeti aç">
+                    <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                    <span class="cart-nav-label" data-tr="Sepet" data-en="Cart" data-ar="السلة">Sepet</span>
+                    <span class="cart-badge" id="cart-badge">0</span>
+                </button>
+                <button type="button" class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="products-page-main">
+        <!-- Products Section -->
+        <section class="products-section" id="products">
+            <div class="section-container">
+                <div class="section-header-center">
+                    <div class="section-badge" data-tr="Online Katalog &amp; Mağaza" data-ar="الكتالوج والمتجر الإلكتروني" data-en="Online Catalog &amp; Store">Online Katalog &amp; Mağaza</div>
+                    <h1 class="section-title" data-tr="Tüm Ürünler &amp; Donanım Kataloğu" data-ar="جميع المنتجات وكتالوج الأجهزة" data-en="All Products &amp; Hardware Catalog">Tüm Ürünler &amp; Donanım Kataloğu</h1>
+                    <p class="section-subtitle" data-tr="Tüm modellerde Aynalı / Rozetli, 12 renk seçeneği (Mat Siyah ve İnox Boyalı dahil) ve Oda / Yale / WC seçeneklerini inceleyin." data-ar="تصفح جميع الموديلات بخيارات اللوحة أو الروزيت، 12 لوناً، وخيارات الغرفة / ييل / الحمام." data-en="Explore all models with Long Plate / Rosette, 12 finish colors (including Matte Black and Painted Inox), and Room / Yale / WC options.">
+                        Tüm modellerde Aynalı / Rozetli, 12 renk seçeneği (Mat Siyah ve İnox Boyalı dahil) ve Oda / Yale / WC seçeneklerini inceleyin.
+                    </p>
+                </div>
+
+                <!-- Top Toolbar -->
+                <div class="catalog-toolbar">
+                    <div class="catalog-search-box">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="catalog-search" class="catalog-search-input" placeholder="Model adı, ürün kodu veya özellik ara..." aria-label="Ürün ara">
+                    </div>
+                    <div class="catalog-toolbar-right">
+                        <span class="catalog-count" id="catalog-count">Yükleniyor...</span>
+                        <select id="catalog-sort" class="catalog-sort-select" aria-label="Sıralama"></select>
+                        <button type="button" class="mobile-filter-toggle" id="mobile-filter-toggle">
+                            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                            <span id="mobile-filter-label" data-tr="Filtreler" data-en="Filters" data-ar="تصفية">Filtreler</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Filter Chips -->
+                <div class="active-filter-chips" id="active-filter-chips"></div>
+
+                <!-- Nobel-Style 2-Column Shop Layout -->
+                <div class="shop-layout">
+                    <aside class="shop-sidebar" id="shop-sidebar" aria-label="Ürün filtreleri">
+                        <div class="mobile-sidebar-head">
+                            <strong data-tr="Filtreler" data-en="Filters" data-ar="تصفية">Filtreler</strong>
+                            <button type="button" class="dialog-close-btn" id="mobile-sidebar-close" aria-label="Filtreleri kapat">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <div>
+                            <div class="sidebar-group-title">
+                                <span data-tr="Ürün Kategorileri" data-en="Categories" data-ar="الفئات">Ürün Kategorileri</span>
+                            </div>
+                            <div class="cat-tree" id="sidebar-categories"></div>
+                        </div>
+
+                        <div>
+                            <div class="sidebar-group-title">
+                                <span data-tr="Hammadde" data-en="Raw Material" data-ar="المادة الخام">Hammadde</span>
+                            </div>
+                            <select id="material-select" class="material-select" aria-label="Hammadde filtresi"></select>
+                            <div class="material-list" id="sidebar-materials"></div>
+                        </div>
+
+                        <div>
+                            <label class="priced-only-toggle">
+                                <input type="checkbox" id="priced-only-checkbox">
+                                <span data-tr="Sadece Fiyatlı (Online Satışta)" data-en="Online Priced Items Only" data-ar="المنتجات المسعرة فقط">Sadece Fiyatlı (Online Satışta)</span>
+                            </label>
+                        </div>
+
+                        <div id="rosette-filter-group">
+                            <div class="sidebar-group-title">
+                                <span data-tr="Rozet Formu" data-en="Rosette Shape" data-ar="شكل الروزيت">Rozet Formu</span>
+                            </div>
+                            <div class="rosette-pills" id="rosette-pills"></div>
+                        </div>
+
+                        <div>
+                            <div class="sidebar-group-title">
+                                <span data-tr="Fiyat Aralığı (₺)" data-en="Price Range (₺)" data-ar="نطاق السعر">Fiyat Aralığı (₺)</span>
+                            </div>
+                            <div class="price-range-row">
+                                <input type="number" id="price-min" class="price-range-input" placeholder="Min ₺" min="0" aria-label="Minimum fiyat">
+                                <input type="number" id="price-max" class="price-range-input" placeholder="Max ₺" min="0" aria-label="Maksimum fiyat">
+                            </div>
+                        </div>
+
+                        <button type="button" class="sidebar-reset-btn" id="sidebar-reset-btn">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            <span data-tr="Filtreleri Temizle" data-en="Clear Filters" data-ar="مسح التصفية">Filtreleri Temizle</span>
+                        </button>
+
+                        <div class="mobile-sidebar-foot">
+                            <button type="button" class="btn btn-primary btn-block" id="mobile-sidebar-apply">
+                                <span data-tr="Sonuçları Göster" data-en="Show Results" data-ar="عرض النتائج">Sonuçları Göster</span>
+                            </button>
+                        </div>
+                    </aside>
+
+                    <div>
+                        <div class="ecom-grid" id="ecom-grid"></div>
+                        <div class="catalog-pagination" id="catalog-pagination"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="ecom-footer-grid">
+            <div>
+                <div class="footer-logo" style="margin-bottom: 14px;">
+                    <img src="public/images/logo.png" alt="MMZARA METAL" class="footer-logo-img">
+                    <div class="logo-text-group">
+                        <span class="logo-text">MMZARA</span>
+                        <span class="logo-subtext">METAL</span>
+                    </div>
+                </div>
+                <p style="font-size: 0.84rem; color: var(--color-dark-muted); line-height: 1.6;">
+                    <span data-tr="Osmangazi Mh. Küçük Ayazma Cd. No:52A Esenyurt / İstanbul, Türkiye" data-en="Osmangazi Mh. Kucuk Ayazma Cd. No:52A Esenyurt / Istanbul, Turkey" data-ar="حي عثمان غازي، شارع كوتشوك أيازما رقم 52A، إسنيورت / إسطنبول">Osmangazi Mh. Küçük Ayazma Cd. No:52A Esenyurt / İstanbul, Türkiye</span><br>
+                    <span data-tr="E-Posta:" data-en="Email:" data-ar="البريد الإلكتروني:">E-Posta:</span> <a href="mailto:info@mmzara.com" style="color: #ffffff;">info@mmzara.com</a><br>
+                    <span data-tr="Çalışma Saatleri: Pzt–Cmt 08:30 – 18:00" data-en="Hours: Mon–Sat 08:30 – 18:00" data-ar="ساعات العمل: الإثنين–السبت 08:30 – 18:00">Çalışma Saatleri: Pzt–Cmt 08:30 – 18:00</span>
+                </p>
+            </div>
+
+            <div>
+                <h4 class="footer-col-title" data-tr="Kategoriler" data-en="Categories" data-ar="الفئات">Kategoriler</h4>
+                <ul class="footer-links-list">
+                    <li><a href="products.html?cat=handles" data-footer-cat="handles" data-tr="Kapı Kolları (Alüminyum &amp; Zamak)" data-en="Door Handles (Aluminum &amp; Zamak)" data-ar="مقابض الأبواب">Kapı Kolları (Alüminyum &amp; Zamak)</a></li>
+                    <li><a href="products.html?cat=hinges" data-footer-cat="hinges" data-tr="Menteşe Çeşitleri" data-en="Hinges" data-ar="المفصلات">Menteşe Çeşitleri</a></li>
+                    <li><a href="products.html?cat=locks" data-footer-cat="locks" data-tr="Kilit &amp; Barel Sistemleri" data-en="Locks &amp; Barrels" data-ar="الأقفال">Kilit &amp; Barel Sistemleri</a></li>
+                    <li><a href="products.html?cat=knobs" data-footer-cat="knobs" data-tr="Mobilya Kulpları" data-en="Furniture Handles" data-ar="مقابض الأثاث">Mobilya Kulpları</a></li>
+                    <li><a href="products.html?cat=chemicals" data-footer-cat="chemicals" data-tr="Rexon Boya &amp; Kimyasallar" data-en="Rexon Paints &amp; Chemicals" data-ar="الدهانات والكيماويات">Rexon Boya &amp; Kimyasallar</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="footer-col-title" data-tr="Yasal Bilgilendirme" data-en="Legal Policies" data-ar="المعلومات القانونية">Yasal Bilgilendirme</h4>
+                <ul class="footer-links-list">
+                    <li><a href="legal.html#mesafeli-satis" data-tr="Mesafeli Satış Sözleşmesi" data-en="Distance Sales Agreement" data-ar="اتفاقية البيع عن بعد">Mesafeli Satış Sözleşmesi</a></li>
+                    <li><a href="legal.html#on-bilgilendirme" data-tr="Ön Bilgilendirme Formu" data-en="Preliminary Information" data-ar="نموذج المعلومات المسبقة">Ön Bilgilendirme Formu</a></li>
+                    <li><a href="legal.html#iptal-iade" data-tr="İptal &amp; İade Koşulları" data-en="Return &amp; Refund Policy" data-ar="سياسة الإلغاء والإرجاع">İptal &amp; İade Koşulları</a></li>
+                    <li><a href="legal.html#teslimat" data-tr="Teslimat &amp; Kargo Bilgileri" data-en="Shipping &amp; Delivery" data-ar="معلومات الشحن والتوصيل">Teslimat &amp; Kargo Bilgileri</a></li>
+                    <li><a href="legal.html#kvkk" data-tr="KVKK &amp; Gizlilik Politikası" data-en="Privacy Policy (KVKK)" data-ar="سياسة الخصوصية">KVKK &amp; Gizlilik Politikası</a></li>
+                    <li><a href="legal.html#cerez" data-tr="Çerez Politikası" data-en="Cookie Policy" data-ar="سياسة ملفات تعريف الارتباط">Çerez Politikası</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="footer-col-title" data-tr="Güvenli Ödeme" data-en="Secure Payment" data-ar="الدفع الآمن">Güvenli Ödeme</h4>
+                <p style="font-size: 0.82rem; color: var(--color-dark-muted); margin-bottom: 10px;" data-tr="256-bit SSL sertifikası ve 3D Secure güvencesiyle PayTR / iyzico uyumlu güvenli ödeme altyapısı." data-en="PayTR / iyzico compatible checkout protected with 256-bit SSL encryption and 3D Secure." data-ar="بنية دفع آمنة متوافقة مع PayTR و iyzico مع تشفير SSL 256 بت.">
+                    256-bit SSL sertifikası ve 3D Secure güvencesiyle PayTR / iyzico uyumlu güvenli ödeme altyapısı.
+                </p>
+                <div class="payment-badges-row">
+                    <span class="pay-pill"><i class="fa-solid fa-lock"></i> 256-BIT SSL</span>
+                    <span class="pay-pill">VISA</span>
+                    <span class="pay-pill">MASTERCARD</span>
+                    <span class="pay-pill">TROY</span>
+                    <span class="pay-pill">3D SECURE</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom-bar">
+            <span>&copy; 2026 MMZARA METAL. <span data-tr="Tüm hakları saklıdır." data-ar="كل الحقوق محفوظة." data-en="All rights reserved.">Tüm hakları saklıdır.</span></span>
+            <span data-tr="Tasarım &amp; Geliştirme: Selim Albayrak" data-en="Designed &amp; Developed by Selim Albayrak" data-ar="تصميم وتطوير: سليم البيرق">Tasarım &amp; Geliştirme: Selim Albayrak</span>
+        </div>
+    </footer>
+
+    <!-- 3-Step Product Configurator Modal -->
+    <dialog id="product-modal" class="ecom-dialog" closedby="any" aria-labelledby="pm-title">
+        <div class="dialog-header">
+            <h1 id="pm-title" class="dialog-title">Ürün Seçenekleri</h1>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn" aria-label="Kapat" autofocus>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+        <div class="configurator-body" id="pm-body"></div>
+    </dialog>
+
+    <!-- Shopping Cart Drawer -->
+    <dialog id="cart-dialog" class="cart-dialog" closedby="any" aria-labelledby="cart-title">
+        <div class="dialog-header">
+            <h1 id="cart-title" class="dialog-title"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> <span id="cart-title-text">Sepetim</span></h1>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn" aria-label="Sepeti kapat" autofocus>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+        <div class="shipping-progress-bar" id="cart-shipping-bar"></div>
+        <div class="cart-items-list" id="cart-items-list"></div>
+        <div class="cart-footer" id="cart-footer"></div>
+    </dialog>
+
+    <!-- PayTR / iyzico Ready Checkout Dialog -->
+    <dialog id="checkout-dialog" class="ecom-dialog checkout-dialog" closedby="closerequest" aria-labelledby="checkout-title">
+        <div class="dialog-header">
+            <h1 id="checkout-title" class="dialog-title"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span id="checkout-title-text">Güvenli Ödeme</span></h1>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn" aria-label="Ödemeyi kapat">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+        <div class="checkout-steps-bar" id="checkout-steps-bar">
+            <div class="checkout-step-pill active" data-step="1" id="co-pill-1">1. Teslimat &amp; Fatura</div>
+            <div class="checkout-step-pill" data-step="2" id="co-pill-2">2. Ödeme Yöntemi</div>
+            <div class="checkout-step-pill" data-step="3" id="co-pill-3">3. Sipariş Özeti</div>
+        </div>
+        <div class="checkout-body" id="checkout-body"></div>
+    </dialog>
+
+    <!-- Toast Notification -->
+    <div id="ecom-toast" class="ecom-toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+    <script src="ecommerce.js"></script>
+</body>
+</html>

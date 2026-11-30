@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Yönetim Paneli | MMZARA METAL</title>
+    <link rel="icon" type="image/png" href="public/images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-shell">
+        <form id="login-form" class="login-card">
+            <div class="login-brand">
+                <img src="public/images/logo.png" alt="MMZARA METAL">
+                <div>
+                    <h1 style="font-size:1.15rem;">MMZARA Yönetim</h1>
+                    <p style="font-size:0.78rem;color:var(--ad-muted);">Ürün, Fiyat &amp; Sipariş Paneli</p>
+                </div>
+            </div>
+            <div class="ad-field">
+                <label for="login-password">Yönetici Şifresi</label>
+                <input type="password" id="login-password" class="ad-input" autocomplete="current-password" required placeholder="Şifrenizi girin">
+            </div>
+            <button type="submit" class="ad-btn ad-btn-gold" style="justify-content:center;padding:11px;">
+                <i class="fa-solid fa-right-to-bracket"></i> Panele Giriş Yap
+            </button>
+            <p id="login-error" style="color:#dc2626;font-size:0.8rem;display:none;">Hatalı şifre. Varsayılan şifre: <code>mmzara2026</code></p>
+            <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--ad-muted);">
+                <span>İlk giriş şifresi: <code>mmzara2026</code></span>
+                <a href="index.html" style="color:var(--ad-dark);font-weight:600;">Mağazaya Dön</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="admin-app" style="display:none;">
+        <header class="admin-topbar">
+            <div class="admin-brand">
+                <img src="public/images/logo.png" alt="MMZARA">
+                <span>MMZARA METAL — Admin Paneli</span>
+            </div>
+            <div class="admin-topbar-actions">
+                <button type="button" class="ad-btn" id="btn-save-preview" title="Değişiklikleri tarayıcınızda mağazaya yansıtır">
+                    <i class="fa-solid fa-floppy-disk"></i> Önizlemeye Kaydet
+                </button>
+                <button type="button" class="ad-btn ad-btn-gold" id="btn-publish-github">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Canlı Siteye Yayınla (GitHub)
+                </button>
+                <a href="products.html" target="_blank" rel="noopener noreferrer" class="ad-btn">
+                    <i class="fa-solid fa-store"></i> Mağazayı Aç
+                </a>
+                <button type="button" class="ad-btn ad-btn-dark" id="btn-logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Çıkış
+                </button>
+            </div>
+        </header>
+
+        <main class="admin-container">
+            <div class="kpi-grid" id="admin-kpis"></div>
+
+            <div class="admin-tabs">
+                <button type="button" class="ad-tab-btn active" data-tab="products">
+                    <i class="fa-solid fa-boxes-stacked"></i> Ürünler &amp; Fiyatlar
+                </button>
+                <button type="button" class="ad-tab-btn" data-tab="orders">
+                    <i class="fa-solid fa-receipt"></i> Siparişler
+                </button>
+                <button type="button" class="ad-tab-btn" data-tab="settings">
+                    <i class="fa-solid fa-gears"></i> Yayınla &amp; PayTR/iyzico Ayarları
+                </button>
+            </div>
+
+            <!-- TAB 1: PRODUCTS -->
+            <section id="tab-products" class="ad-panel">
+                <div class="ad-toolbar">
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;flex:1;">
+                        <input type="search" id="ad-search" class="ad-input" style="min-width:240px;flex:1;" placeholder="Ürün adı veya kodu ara...">
+                        <select id="ad-cat-filter" class="ad-select">
+                            <option value="all">Tüm Kategoriler</option>
+                            <option value="handles">Kapı Kolları</option>
+                            <option value="hinges">Menteşeler</option>
+                            <option value="locks">Kilit &amp; Barel</option>
+                            <option value="knobs">Mobilya Kulpları</option>
+                            <option value="chemicals">Boya &amp; Kimyasallar</option>
+                        </select>
+                        <select id="ad-mat-filter" class="ad-select">
+                            <option value="all">Tüm Hammaddeler</option>
+                        </select>
+                    </div>
+                    <button type="button" class="ad-btn ad-btn-gold" id="btn-add-product">
+                        <i class="fa-solid fa-plus"></i> Yeni Ürün Ekle
+                    </button>
+                </div>
+
+                <!-- Bulk Price Updater -->
+                <div class="bulk-bar">
+                    <strong><i class="fa-solid fa-percent"></i> Toplu Fiyat Güncelle:</strong>
+                    <select id="bulk-scope" class="ad-select">
+                        <option value="filtered">Şu An Listelenen Ürünler</option>
+                        <option value="all">Tüm Katalog</option>
+                        <option value="handles">Sadece Kapı Kolları</option>
+                        <option value="hinges">Sadece Menteşeler</option>
+                        <option value="locks">Sadece Kilit &amp; Barel</option>
+                        <option value="knobs">Sadece Mobilya Kulpları</option>
+                        <option value="chemicals">Sadece Boya &amp; Kimyasallar</option>
+                    </select>
+                    <select id="bulk-mode" class="ad-select">
+                        <option value="percent">% Yüzde Zam / İndirim</option>
+                        <option value="fixed">₺ Sabit Tutar Ekle / Çıkar</option>
+                    </select>
+                    <input type="number" id="bulk-val" class="ad-input" style="width:100px;" placeholder="Örn. 10">
+                    <button type="button" class="ad-btn ad-btn-dark" id="btn-bulk-apply">Uygula</button>
+                    <button type="button" class="ad-btn" id="btn-bulk-showprice" title="Seçili ürünleri online fiyatlı satışa açar">Fiyatlı Satışa Aç</button>
+                    <button type="button" class="ad-btn" id="btn-bulk-quote" title="Seçili ürünleri Teklif Al moduna alır">Teklif Moduna Al</button>
+                    <span style="color:var(--ad-muted);font-size:0.78rem;">(İndirim için eksi değer girin, örn. <code>-10</code>)</span>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th>Görsel</th>
+                                <th>Kod / Model</th>
+                                <th>Kategori</th>
+                                <th>Hammadde</th>
+                                <th>Aynalı / Ana Fiyat (₺)</th>
+                                <th>Rozetli Fiyat (₺)</th>
+                                <th>Fiyat Göster</th>
+                                <th>Stok</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ad-products-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 2: ORDERS -->
+            <section id="tab-orders" class="ad-panel" style="display:none;">
+                <div class="ad-toolbar">
+                    <h2 style="font-size:1.1rem;">Gelen Siparişler</h2>
+                    <button type="button" class="ad-btn" id="btn-refresh-orders"><i class="fa-solid fa-rotate"></i> Yenile</button>
+                </div>
+                <div class="table-scroll">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th>Sipariş No</th>
+                                <th>Tarih</th>
+                                <th>Müşteri</th>
+                                <th>Ürünler &amp; Varyantlar</th>
+                                <th>Ödeme</th>
+                                <th>Toplam</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ad-orders-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 3: SETTINGS & PUBLISH -->
+            <section id="tab-settings" class="ad-panel" style="display:none;">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
+                    <div style="border:1px solid var(--ad-border);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+                        <h3 style="font-size:1rem;"><i class="fa-brands fa-github"></i> GitHub ile Canlı Siteye Yayınla</h3>
+                        <p style="font-size:0.82rem;color:var(--ad-muted);">
+                            GitHub Personal Access Token (<code>repo</code> yetkili) girerek yaptığınız tüm ürün ve fiyat güncellemelerini doğrudan <code>mmzara.com</code> canlı sitesine gönderebilirsiniz.
+                        </p>
+                        <div class="ad-field">
+                            <label for="gh-token">GitHub Personal Access Token</label>
+                            <input type="password" id="gh-token" class="ad-input" placeholder="ghp_xxxxxxxxxxxx">
+                        </div>
+                        <div class="ad-field">
+                            <label for="gh-repo">Depo (Owner/Repo)</label>
+                            <input type="text" id="gh-repo" class="ad-input" value="selimalbayrak/mmzara-website">
+                        </div>
+                        <div class="ad-field">
+                            <label for="gh-branch">Dal (Branch)</label>
+                            <input type="text" id="gh-branch" class="ad-input" value="main">
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                            <button type="button" class="ad-btn ad-btn-gold" id="btn-gh-save-publish">Token Kaydet &amp; Yayınla</button>
+                            <button type="button" class="ad-btn" id="btn-export-json"><i class="fa-solid fa-download"></i> products.json İndir</button>
+                            <label class="ad-btn" style="cursor:pointer;">
+                                <i class="fa-solid fa-upload"></i> JSON İçe Aktar
+                                <input type="file" id="input-import-json" accept=".json" hidden>
+                            </label>
+                        </div>
+                        <button type="button" class="ad-btn" id="btn-reset-preview" style="align-self:flex-start;color:#b91c1c;">
+                            Yerel Önizleme Değişikliklerini Sıfırla
+                        </button>
+                    </div>
+
+                    <div style="border:1px solid var(--ad-border);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+                        <h3 style="font-size:1rem;"><i class="fa-solid fa-credit-card"></i> PayTR / iyzico Sanal POS Ayarları</h3>
+                        <p style="font-size:0.82rem;color:var(--ad-muted);">
+                            PayTR veya iyzico başvurunuz onaylandığında API token üreten arka uç (Cloudflare Worker / Node.js) adresinizi buraya girebilirsiniz.
+                        </p>
+                        <div class="ad-field">
+                            <label for="pos-provider">Aktif POS Sağlayıcısı</label>
+                            <select id="pos-provider" class="ad-select">
+                                <option value="paytr">PayTR Sanal POS</option>
+                                <option value="iyzico">iyzico Ödeme Sistemi</option>
+                            </select>
+                        </div>
+                        <div class="ad-field">
+                            <label for="pos-mode">Çalışma Modu</label>
+                            <select id="pos-mode" class="ad-select">
+                                <option value="test">Test / Onay Başvuru Modu</option>
+                                <option value="live">Canlı Ödeme Modu</option>
+                            </select>
+                        </div>
+                        <div class="ad-field">
+                            <label for="pos-endpoint">POS Token Backend URL (Opsiyonel)</label>
+                            <input type="url" id="pos-endpoint" class="ad-input" placeholder="https://api.mmzara.com/paytr-token">
+                        </div>
+                        <button type="button" class="ad-btn ad-btn-dark" id="btn-save-pos">POS Ayarlarını Kaydet</button>
+
+                        <hr style="border:none;border-top:1px solid var(--ad-border);margin:4px 0;">
+                        <h3 style="font-size:0.95rem;">Admin Şifresini Güncelle</h3>
+                        <div style="display:flex;gap:8px;">
+                            <input type="password" id="new-admin-pass" class="ad-input" style="flex:1;" placeholder="Yeni şifre (en az 6 karakter)">
+                            <button type="button" class="ad-btn" id="btn-change-pass">Güncelle</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add / Edit Product Dialog -->
+    <dialog id="ad-product-dialog" class="ad-dialog" closedby="any" aria-labelledby="ad-dialog-title">
+        <div class="ad-dialog-head">
+            <h2 id="ad-dialog-title" style="font-size:1.1rem;">Ürün Düzenle</h2>
+            <form method="dialog">
+                <button type="submit" class="ad-btn" aria-label="Kapat">✕</button>
+            </form>
+        </div>
+        <form id="ad-product-form" class="ad-form-grid">
+            <input type="hidden" id="pf-id">
+            <div class="ad-field">
+                <label for="pf-name">Ürün Adı *</label>
+                <input type="text" id="pf-name" class="ad-input" required>
+            </div>
+            <div class="ad-field">
+                <label for="pf-model">Model Adı *</label>
+                <input type="text" id="pf-model" class="ad-input" required>
+            </div>
+            <div class="ad-field">
+                <label for="pf-code">Aynalı / Ana Kod *</label>
+                <input type="text" id="pf-code" class="ad-input" required>
+            </div>
+            <div class="ad-field">
+                <label for="pf-rozet-code">Rozetli Kod</label>
+                <input type="text" id="pf-rozet-code" class="ad-input" placeholder="Örn. TKR111">
+            </div>
+            <div class="ad-field">
+                <label for="pf-category">Kategori</label>
+                <select id="pf-category" class="ad-select">
+                    <option value="handles">Kapı Kolları</option>
+                    <option value="hinges">Menteşeler</option>
+                    <option value="locks">Kilit &amp; Barel</option>
+                    <option value="knobs">Mobilya Kulpları</option>
+                    <option value="chemicals">Boya &amp; Kimyasallar</option>
+                </select>
+            </div>
+            <div class="ad-field">
+                <label for="pf-material">Hammadde</label>
+                <select id="pf-material" class="ad-select">
+                    <option value="Alüminyum">Alüminyum</option>
+                    <option value="Zamak">Zamak</option>
+                    <option value="Zamak & Alüminyum">Zamak &amp; Alüminyum</option>
+                    <option value="Paslanmaz Çelik">Paslanmaz Çelik</option>
+                    <option value="Çelik / Sac">Çelik / Sac</option>
+                    <option value="Pirinç">Pirinç</option>
+                    <option value="Kimyasal / Boya">Kimyasal / Boya</option>
+                </select>
+            </div>
+            <div class="ad-field">
+                <label for="pf-price-ayna">Aynalı / Ana Fiyat (₺ KDV Dahil) *</label>
+                <input type="number" id="pf-price-ayna" class="ad-input" min="0" step="1" required>
+            </div>
+            <div class="ad-field">
+                <label for="pf-price-rozet">Rozetli Fiyat (₺ KDV Dahil)</label>
+                <input type="number" id="pf-price-rozet" class="ad-input" min="0" step="1">
+            </div>
+            <div class="ad-field">
+                <label for="pf-rosette">Rozet Tipi</label>
+                <select id="pf-rosette" class="ad-select">
+                    <option value="yuvarlak">Yuvarlak Rozet</option>
+                    <option value="kare">Kare Rozet</option>
+                </select>
+            </div>
+            <div class="ad-field">
+                <label for="pf-has3step">3 Aşamalı Varyant (Ayna/Rozet · 12 Renk · Oda/Yale/WC)</label>
+                <select id="pf-has3step" class="ad-select">
+                    <option value="true">Evet (Kapı Kolu 3 Aşamalı)</option>
+                    <option value="false">Hayır (Standart Seçenekli)</option>
+                </select>
+            </div>
+            <div class="ad-field ad-field-full">
+                <label for="pf-show-price">Satış Modu (Fiyatlı Satış vs. Teklif Al)</label>
+                <select id="pf-show-price" class="ad-select">
+                    <option value="true">Fiyatı Göster &amp; Online Sepete Ekle</option>
+                    <option value="false">Fiyat Gizle — Teklif Al (E-Postaya Yönlendir)</option>
+                </select>
+            </div>
+            <div class="ad-field">
+                <label for="pf-img-ayna">Aynalı / Ana Görsel URL veya Yükle</label>
+                <input type="text" id="pf-img-ayna" class="ad-input" placeholder="public/images/...">
+                <input type="file" id="pf-file-ayna" accept="image/*" style="font-size:0.76rem;">
+            </div>
+            <div class="ad-field">
+                <label for="pf-img-rozet">Rozetli Görsel URL veya Yükle</label>
+                <input type="text" id="pf-img-rozet" class="ad-input" placeholder="public/images/...">
+                <input type="file" id="pf-file-rozet" accept="image/*" style="font-size:0.76rem;">
+            </div>
+            <div class="ad-field ad-field-full">
+                <label for="pf-desc">Açıklama</label>
+                <textarea id="pf-desc" class="ad-textarea" rows="3"></textarea>
+            </div>
+            <div class="ad-field ad-field-full" style="flex-direction:row;justify-content:flex-end;gap:10px;">
+                <button type="submit" class="ad-btn ad-btn-gold">Ürünü Kaydet</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="ad-toast" class="ad-toast" role="status" aria-live="polite"></div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

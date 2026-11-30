@@ -1,11 +1,13 @@
 /**
  * MMZARA METAL - Core Website Logic
- * Includes: Multi-language mapping, Product filtering, Menu interactions, Scroll effects
+ * Includes: Persistent TR/EN/AR mapping, Hero Video toggle, Menu interactions, Contact Mail + Mailto fallback
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Current Language State
-    let currentLang = 'tr';
+    const LS_LANG_KEY = 'mmzara_lang';
+    const LS_VIDEO_PAUSED_KEY = 'mmzara_hero_video_paused';
+    let currentLang = localStorage.getItem(LS_LANG_KEY) || 'tr';
+    if (!['tr', 'en', 'ar'].includes(currentLang)) currentLang = 'tr';
 
     // Elements
     const header = document.getElementById('header');
@@ -14,81 +16,110 @@ document.addEventListener('DOMContentLoaded', () => {
     const navLinks = document.querySelectorAll('.nav-link');
     const langTr = document.getElementById('lang-tr');
     const langEn = document.getElementById('lang-en');
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const productCards = document.querySelectorAll('.product-card');
+    const langAr = document.getElementById('lang-ar');
     const contactForm = document.getElementById('contact-form');
     const formStatus = document.getElementById('form-status');
+    const directMailBtn = document.getElementById('direct-mailto-btn');
+    const heroVideo = document.getElementById('hero-video');
+    const heroBg = document.getElementById('hero-bg');
+    const heroVideoToggle = document.getElementById('hero-video-toggle');
 
     // ==========================================================================
-    // 1. Language Switcher (TR / EN)
+    // 1. Language Switcher (TR / EN / AR)
     // ==========================================================================
     const translations = {
         tr: {
-            placeholderName: "Örn. Ahmet Yılmaz",
-            placeholderEmail: "name@company.com",
-            placeholderPhone: "+90 5xx xxx xx xx",
-            placeholderMessage: "Taleplerinizi veya sormak istediklerinizi yazınız...",
-            formSuccess: "Mesajınız başarıyla gönderildi! En kısa sürede sizinle iletişime geçeceğiz.",
-            formError: "Bir hata oluştu. Lütfen bilgilerinizi kontrol edip tekrar deneyin."
+            placeholderName: 'Örn. Ahmet Yılmaz',
+            placeholderEmail: 'name@company.com',
+            placeholderPhone: '+90 5xx xxx xx xx',
+            placeholderMessage: 'Taleplerinizi veya sormak istediklerinizi yazınız...',
+            sending: 'Gönderiliyor...',
+            formSuccess: 'Mesajınız başarıyla gönderildi! En kısa sürede sizinle iletişime geçeceğiz.',
+            formErrorLocal: 'Yerel önizlemede FormSubmit çalışmaz; doğrudan e-posta uygulamanızla göndermek için aşağıdaki bağlantıya tıklayın:',
+            formErrorLive: 'Form servisi yanıt vermedi (ilk kurulumda info@mmzara.com aktivasyonu gerekebilir). Aşağıdan doğrudan e-posta ile gönderebilirsiniz:',
+            openMailClient: 'E-Posta Uygulamasıyla Gönder (info@mmzara.com)',
+            pauseVideo: 'Videoyu Durdur',
+            playVideo: 'Videoyu Oynat',
+            mailSubject: 'MMZARA Metal Web Sitesi - Teklif / İletişim Talebi',
         },
         en: {
-            placeholderName: "e.g. John Doe",
-            placeholderEmail: "name@company.com",
-            placeholderPhone: "+1 xxx xxx xxxx",
-            placeholderMessage: "Type your requests or questions here...",
-            formSuccess: "Your message has been sent successfully! We will contact you shortly.",
-            formError: "An error occurred. Please check your information and try again."
+            placeholderName: 'e.g. John Doe',
+            placeholderEmail: 'name@company.com',
+            placeholderPhone: '+1 xxx xxx xxxx',
+            placeholderMessage: 'Type your requests or questions here...',
+            sending: 'Sending...',
+            formSuccess: 'Your message has been sent successfully! We will contact you shortly.',
+            formErrorLocal: 'FormSubmit is disabled on localhost preview; use the direct email link below to send your message:',
+            formErrorLive: 'Form service could not deliver automatically. Please send directly via your email app using the link below:',
+            openMailClient: 'Send via Email App (info@mmzara.com)',
+            pauseVideo: 'Pause Video',
+            playVideo: 'Play Video',
+            mailSubject: 'MMZARA Metal Website - Quote / Contact Request',
         },
         ar: {
-            placeholderName: "مثال: أحمد محمد",
-            placeholderEmail: "name@company.com",
-            placeholderPhone: "+90 5xx xxx xx xx",
-            placeholderMessage: "اكتب طلباتك أو استفساراتك هنا...",
-            formSuccess: "تم إرسال رسالتك بنجاح! سنتصل بك في أقرب وقت ممكن.",
-            formError: "حدث خطأ. يرجى التحقق من معلوماتك والمحاولة مرة أخرى."
-        }
+            placeholderName: 'مثال: أحمد محمد',
+            placeholderEmail: 'name@company.com',
+            placeholderPhone: '+90 5xx xxx xx xx',
+            placeholderMessage: 'اكتب طلباتك أو استفساراتك هنا...',
+            sending: 'جاري الإرسال...',
+            formSuccess: 'تم إرسال رسالتك بنجاح! سنتصل بك في أقرب وقت ممكن.',
+            formErrorLocal: 'خدمة النماذج لا تعمل على المعاينة المحلية؛ يمكنك الإرسال مباشرة عبر تطبيق البريد الإلكتروني أدناه:',
+            formErrorLive: 'تعذر الإرسال التلقائي عبر النموذج. يرجى الإرسال مباشرة عبر تطبيق البريد الإلكتروني أدناه:',
+            openMailClient: 'إرسال عبر البريد الإلكتروني (info@mmzara.com)',
+            pauseVideo: 'إيقاف الفيديو',
+            playVideo: 'تشغيل الفيديو',
+            mailSubject: 'موقع MMZARA Metal - طلب عرض سعر / تواصل',
+        },
     };
 
+    function updateVideoToggleLabel() {
+        if (!heroVideoToggle || !heroVideo) return;
+        const t = translations[currentLang] || translations.tr;
+        const isPaused = heroVideo.paused;
+        const icon = heroVideoToggle.querySelector('i');
+        const label = heroVideoToggle.querySelector('span');
+        if (icon) {
+            icon.className = isPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+        }
+        if (label) {
+            label.textContent = isPaused ? t.playVideo : t.pauseVideo;
+        }
+        heroVideoToggle.setAttribute('aria-pressed', String(isPaused));
+    }
+
     function switchLanguage(lang) {
+        if (!['tr', 'en', 'ar'].includes(lang)) lang = 'tr';
         currentLang = lang;
-        
-        // Update Active Class on Buttons
-        document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+        localStorage.setItem(LS_LANG_KEY, lang);
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => btn.classList.remove('active'));
         const activeBtn = document.getElementById(`lang-${lang}`);
         if (activeBtn) activeBtn.classList.add('active');
 
         document.documentElement.lang = lang;
-        
-        // Handle Right-to-Left (RTL) for Arabic
-        if (lang === 'ar') {
-            document.documentElement.dir = 'rtl';
-        } else {
-            document.documentElement.dir = 'ltr';
-        }
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 
-        // Translate elements with data-tr and data-en
-        const translatableElements = document.querySelectorAll('[data-tr]');
-        translatableElements.forEach(el => {
+        document.querySelectorAll('[data-tr]').forEach((el) => {
             const translationText = el.getAttribute(`data-${lang}`);
-            if (translationText) {
-                // If it is a button/link or normal text container
-                if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-                    // Handled separately below for placeholder
+            if (!translationText) return;
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+
+            const icon = el.querySelector('i');
+            if (icon) {
+                const iconPos = el.firstElementChild === icon ? 'start' : 'end';
+                el.innerHTML = '';
+                if (iconPos === 'start') {
+                    el.appendChild(icon);
+                    el.appendChild(document.createTextNode(' ' + translationText));
                 } else {
-                    // Check if there are child elements we want to preserve (like icons in buttons)
-                    const icon = el.querySelector('i');
-                    if (icon) {
-                        el.innerHTML = '';
-                        el.appendChild(icon);
-                        el.appendChild(document.createTextNode(' ' + translationText));
-                    } else {
-                        el.textContent = translationText;
-                    }
+                    el.appendChild(document.createTextNode(translationText + ' '));
+                    el.appendChild(icon);
                 }
+            } else {
+                el.textContent = translationText;
             }
         });
 
-        // Translate Form Placeholders
         const inputName = document.getElementById('form-name');
         const inputEmail = document.getElementById('form-email');
         const inputPhone = document.getElementById('form-phone');
@@ -98,73 +129,67 @@ document.addEventListener('DOMContentLoaded', () => {
         if (inputEmail) inputEmail.placeholder = translations[lang].placeholderEmail;
         if (inputPhone) inputPhone.placeholder = translations[lang].placeholderPhone;
         if (textareaMsg) textareaMsg.placeholder = translations[lang].placeholderMessage;
+
+        updateVideoToggleLabel();
+        window.dispatchEvent(new CustomEvent('mmzara:langchange', { detail: { lang } }));
     }
 
-    // Language Event Listeners
     if (langTr) langTr.addEventListener('click', () => switchLanguage('tr'));
     if (langEn) langEn.addEventListener('click', () => switchLanguage('en'));
-    const langAr = document.getElementById('lang-ar');
     if (langAr) langAr.addEventListener('click', () => switchLanguage('ar'));
 
     // ==========================================================================
-    // 2. Product Category Filtering
+    // 2. Hero Video Play / Pause Optimization Control
     // ==========================================================================
-    filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            // Remove active class from all filters and add to current
-            filterBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+    if (heroVideo && heroVideoToggle) {
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const savedPaused = localStorage.getItem(LS_VIDEO_PAUSED_KEY) === '1';
 
-            const filterValue = btn.getAttribute('data-filter');
+        if (prefersReduced || savedPaused) {
+            heroVideo.pause();
+            heroBg?.classList.add('is-paused');
+        }
 
-            productCards.forEach(card => {
-                const category = card.getAttribute('data-category');
-                
-                // GSAP-like smooth scale animation for vanilla JS
-                if (filterValue === 'all' || category === filterValue) {
-                    card.style.display = 'flex';
-                    setTimeout(() => {
-                        card.style.opacity = '1';
-                        card.style.transform = 'scale(1)';
-                    }, 50);
-                } else {
-                    card.style.opacity = '0';
-                    card.style.transform = 'scale(0.95)';
-                    setTimeout(() => {
-                        card.style.display = 'none';
-                    }, 300); // match CSS transitions
-                }
-            });
+        heroVideoToggle.addEventListener('click', () => {
+            if (heroVideo.paused) {
+                heroVideo.play().catch(() => {});
+                heroBg?.classList.remove('is-paused');
+                localStorage.setItem(LS_VIDEO_PAUSED_KEY, '0');
+            } else {
+                heroVideo.pause();
+                heroBg?.classList.add('is-paused');
+                localStorage.setItem(LS_VIDEO_PAUSED_KEY, '1');
+            }
+            updateVideoToggleLabel();
         });
-    });
+    }
 
     // ==========================================================================
     // 3. Navigation Header Scroll Effect
     // ==========================================================================
     window.addEventListener('scroll', () => {
+        if (!header) return;
         if (window.scrollY > 50) {
             header.classList.add('scrolled');
         } else {
             header.classList.remove('scrolled');
         }
-        
         highlightNavLinkOnScroll();
     });
 
-    // Highlight menu links during scroll
     function highlightNavLinkOnScroll() {
-        let scrollPosition = window.scrollY + 120; // offset
-
-        document.querySelectorAll('section').forEach(section => {
+        const scrollPosition = window.scrollY + 120;
+        document.querySelectorAll('section[id]').forEach((section) => {
             const top = section.offsetTop;
             const height = section.offsetHeight;
             const id = section.getAttribute('id');
 
             if (scrollPosition >= top && scrollPosition < top + height) {
-                navLinks.forEach(link => {
-                    link.classList.remove('active');
+                navLinks.forEach((link) => {
                     if (link.getAttribute('href') === `#${id}`) {
                         link.classList.add('active');
+                    } else if (link.getAttribute('href')?.startsWith('#')) {
+                        link.classList.remove('active');
                     }
                 });
             }
@@ -174,25 +199,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     // 4. Mobile Menu Interactions
     // ==========================================================================
-    if (mobileToggle) {
+    if (mobileToggle && navMenu) {
         mobileToggle.addEventListener('click', () => {
             navMenu.classList.toggle('active');
             const icon = mobileToggle.querySelector('i');
-            if (navMenu.classList.contains('active')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
-            } else {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
+            if (icon) {
+                if (navMenu.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-xmark');
+                } else {
+                    icon.classList.remove('fa-xmark');
+                    icon.classList.add('fa-bars');
+                }
             }
         });
     }
 
-    // Close mobile menu when clicking a link
-    navLinks.forEach(link => {
+    navLinks.forEach((link) => {
         link.addEventListener('click', () => {
-            navMenu.classList.remove('active');
-            const icon = mobileToggle.querySelector('i');
+            navMenu?.classList.remove('active');
+            const icon = mobileToggle?.querySelector('i');
             if (icon) {
                 icon.classList.remove('fa-xmark');
                 icon.classList.add('fa-bars');
@@ -201,62 +227,102 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================================================
-    // 5. Contact Form Submission (FormSubmit.co API Integration)
+    // 5. Contact Form Submission + Quote Prefill + Mailto Fallback
     // ==========================================================================
-    if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            const submitBtn = contactForm.querySelector('button[type="submit"]');
-            const originalBtnHtml = submitBtn.innerHTML;
-            
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = currentLang === 'tr' ? 'Gönderiliyor... <i class="fa-solid fa-spinner fa-spin"></i>' : (currentLang === 'ar' ? 'جاري الإرسال... <i class="fa-solid fa-spinner fa-spin"></i>' : 'Sending... <i class="fa-solid fa-spinner fa-spin"></i>');
-            
-            formStatus.className = 'form-message-status';
-            formStatus.textContent = '';
+    function buildMailtoHref() {
+        const name = document.getElementById('form-name')?.value.trim() || '';
+        const email = document.getElementById('form-email')?.value.trim() || '';
+        const phone = document.getElementById('form-phone')?.value.trim() || '';
+        const msg = document.getElementById('form-message')?.value.trim() || '';
+        const subj = (translations[currentLang] || translations.tr).mailSubject;
+        const bodyLines = [
+            name ? `Ad Soyad: ${name}` : '',
+            email ? `E-Posta: ${email}` : '',
+            phone ? `Telefon: ${phone}` : '',
+            '',
+            msg || '',
+        ]
+            .filter((x, i, arr) => x !== '' || (i > 0 && arr[i - 1] !== ''))
+            .join('\n');
+        return `mailto:info@mmzara.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(bodyLines)}`;
+    }
 
-            const formData = new FormData(contactForm);
-            const data = {};
-            formData.forEach((value, key) => data[key] = value);
-            data['_subject'] = "MMZARA Metal Web Sitesi - Yeni Teklif/İletişim Talebi";
-            
-            fetch("https://formsubmit.co/ajax/info@mmzara.com", {
-                method: "POST",
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify(data)
-            })
-            .then(response => response.json())
-            .then(res => {
-                if (res.success === "true" || res.success === true) {
-                    formStatus.classList.add('success');
-                    formStatus.textContent = translations[currentLang].formSuccess;
-                    contactForm.reset();
-                } else {
-                    formStatus.classList.add('error');
-                    formStatus.textContent = translations[currentLang].formError;
-                }
-            })
-            .catch(error => {
-                console.error(error);
-                formStatus.classList.add('error');
-                formStatus.textContent = translations[currentLang].formError;
-            })
-            .finally(() => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnHtml;
-                
-                // Clear message after 6 seconds
-                setTimeout(() => {
-                    formStatus.textContent = '';
-                }, 6000);
-            });
+    // Prefill quote message if navigated with ?quote=...
+    const urlParams = new URLSearchParams(window.location.search);
+    const quoteParam = urlParams.get('quote');
+    if (quoteParam) {
+        const msgBox = document.getElementById('form-message');
+        if (msgBox) msgBox.value = quoteParam;
+    }
+
+    if (directMailBtn) {
+        directMailBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = buildMailtoHref();
         });
     }
 
-    // Initial translation load (triggers placeholder set)
-    switchLanguage('tr');
+    if (contactForm && formStatus) {
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const t = translations[currentLang] || translations.tr;
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const originalBtnHtml = submitBtn.innerHTML;
+
+            const formData = new FormData(contactForm);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+            data._subject = t.mailSubject;
+            data._replyto = data.email || '';
+            data._template = 'table';
+            data._captcha = 'false';
+
+            const mailtoUrl = buildMailtoHref();
+            const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+
+            if (isLocal || window.location.protocol === 'file:') {
+                formStatus.className = 'form-message-status error';
+                formStatus.innerHTML = `${t.formErrorLocal}<br><a href="${mailtoUrl}" style="display:inline-block;margin-top:8px;text-decoration:underline;font-weight:700;color:var(--color-primary-dark);">${t.openMailClient}</a>`;
+                window.location.href = mailtoUrl;
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `${t.sending} <i class="fa-solid fa-spinner fa-spin"></i>`;
+            formStatus.className = 'form-message-status';
+            formStatus.textContent = '';
+
+            fetch('https://formsubmit.co/ajax/info@mmzara.com', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify(data),
+            })
+                .then((response) => response.json().then((res) => ({ ok: response.ok, res })))
+                .then(({ ok, res }) => {
+                    if (ok && (res.success === 'true' || res.success === true)) {
+                        formStatus.classList.add('success');
+                        formStatus.textContent = t.formSuccess;
+                        contactForm.reset();
+                    } else {
+                        throw new Error(res?.message || 'FormSubmit error');
+                    }
+                })
+                .catch(() => {
+                    formStatus.className = 'form-message-status error';
+                    formStatus.innerHTML = `${t.formErrorLive}<br><a href="${mailtoUrl}" style="display:inline-block;margin-top:8px;text-decoration:underline;font-weight:700;color:var(--color-primary-dark);">${t.openMailClient}</a>`;
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                });
+        });
+    }
+
+    // Apply persisted language on load
+    switchLanguage(currentLang);
 });

@@ -340,11 +340,59 @@ img {
     z-index: 1;
 }
 
+.hero-bg.is-paused {
+    animation-play-state: paused;
+}
+
 .hero-bg-video {
     width: 100%;
     height: 100%;
     object-fit: cover;
     pointer-events: none; /* Prevents play/pause interactions */
+}
+
+.hero-video-toggle {
+    position: absolute;
+    top: calc(var(--header-height) + 18px);
+    right: 24px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(18, 18, 18, 0.55);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-family: var(--font-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.hero-video-toggle:hover {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+html[dir="rtl"] .hero-video-toggle {
+    right: auto;
+    left: 24px;
+}
+
+@media (max-width: 768px) {
+    .hero-video-toggle {
+        top: calc(var(--header-height) + 12px);
+        right: 14px;
+        padding: 7px 12px;
+        font-size: 0.74rem;
+    }
+    html[dir="rtl"] .hero-video-toggle {
+        right: auto;
+        left: 14px;
+    }
 }
 
 @keyframes zoomHero {

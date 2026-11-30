@@ -3,18 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="MMZARA Metal - Premium kapi kollari üretimi ve satisi. Modern, antik, lüks ve minimalist kapi kolu tasarımlari.">
-    <title>MMZARA METAL | Premium Kapı Kolları & Donanım</title>
-    <!-- Favicon -->
+    <meta name="description" content="MMZARA Metal - Kapı kolları, menteşeler, kilit ve barel sistemleri, mobilya kulpları ve yapı kimyasalları online satış ve teklif platformu.">
+    <title>MMZARA METAL | Kapı Kolları, Kilit &amp; Menteşe</title>
     <link rel="icon" type="image/png" href="public/images/logo.png">
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Main Stylesheet -->
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="ecommerce.css">
 </head>
 <body>
     <!-- Header / Navbar -->
@@ -27,11 +24,11 @@
                     <span class="logo-subtext">METAL</span>
                 </div>
             </a>
-            
+
             <nav class="nav-menu" id="nav-menu">
                 <ul>
                     <li><a href="#about" class="nav-link" data-tr="Hakkımızda" data-ar="من نحن" data-en="About Us">Hakkımızda</a></li>
-                    <li><a href="#products" class="nav-link" data-tr="Ürünler" data-ar="المنتجات" data-en="Products">Ürünler</a></li>
+                    <li><a href="products.html" class="nav-link" data-tr="Ürünler" data-ar="المنتجات" data-en="Products">Ürünler</a></li>
                     <li><a href="#why-us" class="nav-link" data-tr="Neden Biz?" data-ar="لماذا نحن؟" data-en="Why Us?">Neden Biz?</a></li>
                     <li><a href="#contact" class="nav-link" data-tr="İletişim" data-ar="اتصل بنا" data-en="Contact">İletişim</a></li>
                 </ul>
@@ -39,13 +36,18 @@
 
             <div class="header-actions">
                 <div class="lang-switcher" id="lang-switcher">
-                    <button class="lang-btn active" id="lang-tr" data-lang="tr">TR</button>
+                    <button type="button" class="lang-btn active" id="lang-tr" data-lang="tr">TR</button>
                     <span class="lang-divider">|</span>
-                    <button class="lang-btn" id="lang-en" data-lang="en">EN</button>
+                    <button type="button" class="lang-btn" id="lang-en" data-lang="en">EN</button>
                     <span class="lang-divider">|</span>
-                    <button class="lang-btn" id="lang-ar" data-lang="ar">AR</button>
+                    <button type="button" class="lang-btn" id="lang-ar" data-lang="ar">AR</button>
                 </div>
-                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation">
+                <button type="button" class="cart-nav-btn" id="cart-open-btn" aria-label="Sepeti aç">
+                    <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                    <span class="cart-nav-label" data-tr="Sepet" data-en="Cart" data-ar="السلة">Sepet</span>
+                    <span class="cart-badge" id="cart-badge">0</span>
+                </button>
+                <button type="button" class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
@@ -55,23 +57,27 @@
     <main>
         <!-- Hero Section -->
         <section class="hero-section" id="hero">
-            <div class="hero-bg" style="background-image: url('public/images/factory_background.png');">
-                <video autoplay loop muted playsinline class="hero-bg-video">
+            <div class="hero-bg" id="hero-bg" style="background-image: url('public/images/factory_background.png');">
+                <video id="hero-video" autoplay loop muted playsinline preload="metadata" poster="public/images/factory_background.png" class="hero-bg-video">
                     <source src="public/videos/production.mp4" type="video/mp4">
                 </video>
             </div>
             <div class="hero-overlay"></div>
+            <button type="button" class="hero-video-toggle" id="hero-video-toggle" aria-pressed="false">
+                <i class="fa-solid fa-pause" aria-hidden="true"></i>
+                <span>Videoyu Durdur</span>
+            </button>
             <div class="hero-content">
                 <h1 class="hero-title" style="margin-bottom: 30px;">
-                    <span class="title-bold" data-tr="Kapı Kolu, Kilit & Menteşe" data-ar="مقابض وأقفال ومفصلات الأبواب" data-en="Door Handles, Locks & Hinges">Kapı Kolu, Kilit & Menteşe</span>
+                    <span class="title-bold" data-tr="Kapı Kolu, Kilit &amp; Menteşe" data-ar="مقابض وأقفال ومفصلات الأبواب" data-en="Door Handles, Locks &amp; Hinges">Kapı Kolu, Kilit &amp; Menteşe</span>
                 </h1>
                 <div class="hero-actions">
-                    <a href="#products" class="btn btn-primary" data-tr="Ürünlerimizi İnceleyin" data-ar="تصفح منتجاتنا" data-en="Explore Products">Ürünlerimizi İnceleyin</a>
-                    <a href="#contact" class="btn btn-secondary" data-tr="Teklif Alın" data-ar="احصل على عرض سعر" data-en="Get a Quote">Teklif Alın</a>
+                    <a href="products.html" class="btn btn-primary" data-tr="Ürünleri İncele" data-ar="تصفح المنتجات" data-en="Browse Products">Ürünleri İncele</a>
+                    <a href="#contact" class="btn btn-secondary" data-tr="Toptan Teklif Alın" data-ar="احصل على عرض جملة" data-en="Wholesale Quote">Toptan Teklif Alın</a>
                 </div>
             </div>
             <div class="hero-scroll-indicator">
-                <a href="#about"><i class="fa-solid fa-arrow-down-long"></i></a>
+                <a href="#about" aria-label="Aşağı kaydır"><i class="fa-solid fa-arrow-down-long"></i></a>
             </div>
         </section>
 
@@ -81,12 +87,12 @@
                 <div class="about-grid">
                     <div class="about-content">
                         <div class="section-badge" data-tr="Biz Kimiz?" data-ar="من نحن" data-en="Who We Are">Biz Kimiz?</div>
-                        <h2 class="section-title" data-tr="Kapı Donanımında Geniş Yelpaze ve Yüksek Kapasite" data-ar="مجموعة واسعة وقدرة عالية في أجهزة الأبواب" data-en="Wide Range & High Capacity in Door Hardware">Kapı Donanımında Geniş Yelpaze ve Yüksek Kapasite</h2>
-                        <p class="text-description" data-tr="MMZARA Metal olarak, uzun yıllara dayanan tecrübemizle kapı kolu ve donanımları üretiminde estetik, malzeme çeşitliliği ve teknolojiyi bir araya getiriyoruz. Modern üretim tesislerimizde alüminyum, zamak (çinko alaşım) ve paslanmaz çelik kapı kollarının yanı sıra yüksek mukavemetli menteşe ve kilit sistemlerini üretiyoruz." data-ar="بصفتنا MMZARA Metal، مع سنوات من الخبرة، نجمع بين الجماليات وتنوع المواد والتكنولوجيا في إنتاج مقابض الأبواب والأجهزة. في مرافق التصنيع الحديثة لدينا، ننتج مقابض الأبواب من الألومنيوم، الزاماك (سبائك الزنك)، والفولاذ المقاوم للصدأ بالإضافة إلى أنظمة المفصلات والأقفال عالية القوة." data-en="As MMZARA Metal, with years of experience, we combine aesthetics, material variety, and technology in door handle and hardware production. In our modern manufacturing facilities, we produce aluminum, zamak (zinc alloy), and stainless steel door handles as well as high-strength hinge and lock systems.">
-                            MMZARA Metal olarak, uzun yıllara dayanan tecrübemizle kapı kolu ve donanımları üretiminde estetik, malzeme çeşitliliği ve teknolojiyi bir araya getiriyoruz. Modern üretim tesislerimizde alüminyum, zamak (çinko alaşım) ve paslanmaz çelik kapı kollarının yanı sıra yüksek mukavemetli menteşe ve kilit sistemlerini üretiyoruz.
+                        <h2 class="section-title" data-tr="Kapı Donanımında Geniş Yelpaze ve Yüksek Kapasite" data-ar="مجموعة واسعة وقدرة عالية في أجهزة الأبواب" data-en="Wide Range &amp; High Capacity in Door Hardware">Kapı Donanımında Geniş Yelpaze ve Yüksek Kapasite</h2>
+                        <p class="text-description" data-tr="MMZARA Metal olarak, 2006 yılından gelen köklü üretim tecrübemizle kapı kolu ve donanımları üretiminde estetik, malzeme çeşitliliği ve teknolojiyi bir araya getiriyoruz. Modern üretim tesislerimizde alüminyum, zamak (çinko alaşım) ve paslanmaz çelik kapı kollarının yanı sıra yüksek mukavemetli menteşe, kilit sistemleri, mobilya kulpları ve yapı kimyasalları sunuyoruz." data-ar="بصفتنا MMZARA Metal، مع خبرتنا التصنيعية منذ عام 2006، نجمع بين الجماليات وتنوع المواد والتكنولوجيا في إنتاج مقابض الأبواب والأجهزة. في مرافقنا الحديثة، نقدم مقابض الأبواب من الألومنيوم والزاماك والفولاذ المقاوم للصدأ بالإضافة إلى المفصلات والأقفال ومقابض الأثاث." data-en="As MMZARA Metal, building on manufacturing heritage since 2006, we combine aesthetics, material variety, and technology in door hardware. In our modern facilities, we deliver aluminum, zamak (zinc alloy), and stainless steel door handles alongside high-strength hinges, lock systems, furniture handles, and industrial chemicals.">
+                            MMZARA Metal olarak, 2006 yılından gelen köklü üretim tecrübemizle kapı kolu ve donanımları üretiminde estetik, malzeme çeşitliliği ve teknolojiyi bir araya getiriyoruz. Modern üretim tesislerimizde alüminyum, zamak (çinko alaşım) ve paslanmaz çelik kapı kollarının yanı sıra yüksek mukavemetli menteşe, kilit sistemleri, mobilya kulpları ve yapı kimyasalları sunuyoruz.
                         </p>
-                        <p class="text-description" data-tr="Hem lüks konut projeleri için tasarım odaklı premium model seçenekleri hem de toplu projeler için dayanıklı, yüksek adetli ve ekonomik ürün yelpazesi sunuyoruz. Dökümden kaplamaya kadar tüm süreçleri kendi bünyemizde yöneterek en rekabetçi fiyatları sunuyoruz." data-ar="نحن نقدم خيارات نماذج متميزة موجهة نحو التصميم لمشاريع الإسكان الفاخرة بالإضافة إلى مجموعات منتجات متينة واقتصادية وذات حجم كبير للمشاريع الجماعية. نحن نقدم الأسعار الأكثر تنافسية من خلال إدارة جميع العمليات من الصب إلى الطلاء داخليًا." data-en="We offer design-oriented premium model options for luxury housing projects as well as durable, high-volume, and economical product ranges for mass projects. We offer the most competitive prices by managing all processes from casting to coating in-house.">
-                            Hem lüks konut projeleri için tasarım odaklı premium model seçenekleri hem de toplu projeler için dayanıklı, yüksek adetli ve ekonomik ürün yelpazesi sunuyoruz. Dökümden kaplamaya kadar tüm süreçleri kendi bünyemizde yöneterek en rekabetçi fiyatları sunuyoruz.
+                        <p class="text-description" data-tr="Hem bireysel müşterilerimiz için 3 aşamalı renk/kilit seçimiyle hızlı online sipariş ve teklif imkânı hem de toplu projeler için doğrudan üretici fiyatları sunuyoruz." data-ar="نقدم لعملائنا الأفراد إمكانية الطلب المباشر وطلب عروض الأسعار عبر الإنترنت، بالإضافة إلى أسعار المصنع المباشرة للمشاريع الجماعية." data-en="We offer both convenient online ordering/quoting with 3-step customization and direct manufacturer pricing for large-scale projects.">
+                            Hem bireysel müşterilerimiz için 3 aşamalı renk/kilit seçimiyle hızlı online sipariş ve teklif imkânı hem de toplu projeler için doğrudan üretici fiyatları sunuyoruz.
                         </p>
                         <div class="about-stats">
                             <div class="stat-item">
@@ -94,12 +100,12 @@
                                 <span class="stat-label" data-tr="Yerli Üretim" data-ar="إنتاج محلي" data-en="Local Production">Yerli Üretim</span>
                             </div>
                             <div class="stat-item">
-                                <span class="stat-number">Yüksek</span>
-                                <span class="stat-label" data-tr="Aylık Kapasite" data-ar="القدرة الشهرية" data-en="Monthly Capacity">Aylık Kapasite</span>
+                                <span class="stat-number">150+</span>
+                                <span class="stat-label" data-tr="Katalog Modeli" data-ar="موديل كتالوج" data-en="Catalog Models">Katalog Modeli</span>
                             </div>
                             <div class="stat-item">
-                                <span class="stat-number">En Uygun</span>
-                                <span class="stat-label" data-tr="Fiyat Garantisi" data-ar="ضمان أفضل سعر" data-en="Best Price Guarantee">Fiyat Garantisi</span>
+                                <span class="stat-number">12</span>
+                                <span class="stat-label" data-tr="Renk Seçeneği" data-ar="خيار لون" data-en="Color Finishes">Renk Seçeneği</span>
                             </div>
                         </div>
                     </div>
@@ -107,8 +113,8 @@
                         <div class="about-image-box">
                             <img src="public/images/modern.jpg" alt="MMZARA Metal Craftsmanship" class="about-img">
                             <div class="about-experience-card">
-                                <span class="exp-years" data-tr="Yılların" data-ar="سنوات من" data-en="Years of">Yılların</span>
-                                <span class="exp-text" data-tr="Tecrübesi" data-ar="الالخبرة" data-en="Experience">Tecrübesi</span>
+                                <span class="exp-years" data-tr="2006'dan Beri" data-ar="منذ 2006" data-en="Since 2006">2006'dan Beri</span>
+                                <span class="exp-text" data-tr="Üretim Gücü" data-ar="قوة الإنتاج" data-en="Manufacturing">Üretim Gücü</span>
                             </div>
                         </div>
                     </div>
@@ -116,181 +122,100 @@
             </div>
         </section>
 
-        <!-- Products Section -->
+        <!-- Lightweight Collections Showcase Section (Links to products.html) -->
         <section class="products-section" id="products">
             <div class="section-container">
                 <div class="section-header-center">
                     <div class="section-badge" data-tr="Koleksiyonlarımız" data-ar="مجموعاتنا" data-en="Our Collections">Koleksiyonlarımız</div>
-                    <h2 class="section-title" data-tr="Seçkin Kapı Donanım Çözümleri" data-ar="حلول راقية لأجهزة الأبواب" data-en="Exquisite Door Hardware Solutions">Seçkin Kapı Donanım Çözümleri</h2>
-                    <p class="section-subtitle" data-tr="Kataloğumuzda yer alan alüminyum, zamak, paslanmaz çelik kapı kolları ile yüksek mukavemetli menteşe ve kilit donanımları." data-ar="مقابض الأبواب من الألومنيوم، الزاماك، والفولاذ المقاوم للصدأ مع المفصلات والأقفال عالية القوة المميزة في الكتالوج الخاص بنا." data-en="Our aluminum, zamak, and stainless steel door handles along with high-strength hinges and lock hardware featured in our catalog.">
-                        Kataloğumuzda yer alan alüminyum, zamak, paslanmaz çelik kapı kolları ile yüksek mukavemetli menteşe ve kilit donanımları.
+                    <h2 class="section-title" data-tr="Ürün Gruplarımız &amp; Online Mağaza" data-ar="مجموعات منتجاتنا والمتجر الإلكتروني" data-en="Our Product Lines &amp; Online Store">Ürün Gruplarımız &amp; Online Mağaza</h2>
+                    <p class="section-subtitle" data-tr="150+ kapı kolu, menteşe, kilit, mobilya kulpu ve yapı kimyasalı modelini ayrı ürün kataloğumuzda hammadde ve 3 aşamalı seçeneklerle inceleyebilirsiniz." data-ar="تصفح أكثر من 150 موديلاً من مقابض الأبواب والمفصلات والأقفال ومقابض الأثاث في صفحة المنتجات المخصصة." data-en="Explore 150+ door handles, hinges, locks, furniture handles, and chemicals with raw material filters and 3-step customization on our dedicated catalog page.">
+                        150+ kapı kolu, menteşe, kilit, mobilya kulpu ve yapı kimyasalı modelini ayrı ürün kataloğumuzda hammadde ve 3 aşamalı seçeneklerle inceleyebilirsiniz.
                     </p>
                 </div>
 
-                <!-- Product Filters -->
-                <div class="product-filters" id="product-filters">
-                    <button class="filter-btn active" data-filter="all" data-tr="Tüm Ürünler" data-ar="جميع المنتجات" data-en="All Products">Tüm Ürünler</button>
-                    <button class="filter-btn" data-filter="handles" data-tr="Kapı Kolları" data-ar="مقابض الأبواب" data-en="Door Handles">Kapı Kolları</button>
-                    <button class="filter-btn" data-filter="hinges" data-tr="Menteşeler" data-ar="المفصلات" data-en="Hinges">Menteşeler</button>
-                    <button class="filter-btn" data-filter="locks" data-tr="Kilit & Donanım" data-ar="الأقفال والأجهزة" data-en="Locks & Hardware">Kilit & Donanım</button>
+                <!-- Featured Online Priced Product (Brawo) + Category Showcase Grid -->
+                <div class="home-collections-grid" id="home-collections-grid">
+                    <a href="products.html?cat=handles" class="collection-card">
+                        <div class="collection-img-wrap">
+                            <img src="public/images/catalog/troy/osmanli-ayna.jpg" alt="Kapı Kolları" loading="lazy">
+                        </div>
+                        <div class="collection-body">
+                            <span class="collection-tag" data-tr="69 Model · 12 Renk" data-en="69 Models · 12 Colors" data-ar="69 موديلاً · 12 لوناً">69 Model · 12 Renk</span>
+                            <h3 data-tr="Kapı Kolları" data-en="Door Handles" data-ar="مقابض الأبواب">Kapı Kolları</h3>
+                            <p data-tr="Alüminyum, Zamak ve Paslanmaz çelik serilerde Aynalı/Rozetli ve Oda/Yale/WC seçenekleri." data-en="Aluminum, Zamak, and Stainless Steel series with Plate/Rosette and Room/Yale/WC options." data-ar="سلاسل الألومنيوم والزاماك والفولاذ المقاوم للصدأ.">Alüminyum, Zamak ve Paslanmaz çelik serilerde Aynalı/Rozetli ve Oda/Yale/WC seçenekleri.</p>
+                            <span class="collection-link"><span data-tr="Modelleri Gör" data-en="View Models" data-ar="عرض الموديلات">Modelleri Gör</span> <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+
+                    <a href="products.html?cat=hinges" class="collection-card">
+                        <div class="collection-img-wrap">
+                            <img src="public/images/catalog/hinges/2004.jpg" alt="Menteşeler" loading="lazy">
+                        </div>
+                        <div class="collection-body">
+                            <span class="collection-tag" data-tr="26 Model" data-en="26 Models" data-ar="26 موديلاً">26 Model</span>
+                            <h3 data-tr="Menteşe Çeşitleri" data-en="Hinges" data-ar="المفصلات">Menteşe Çeşitleri</h3>
+                            <p data-tr="Cumbalı, okka, yönsüz, pomel, kelebek ve kuyruklu alüminyum &amp; çelik menteşeler." data-en="Aluminum and steel butt, pomel, butterfly, and strap hinges." data-ar="مفصلات ألومنيوم وفولاذ عالية التحمل.">Cumbalı, okka, yönsüz, pomel, kelebek ve kuyruklu alüminyum &amp; çelik menteşeler.</p>
+                            <span class="collection-link"><span data-tr="Modelleri Gör" data-en="View Models" data-ar="عرض الموديلات">Modelleri Gör</span> <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+
+                    <a href="products.html?cat=locks" class="collection-card">
+                        <div class="collection-img-wrap">
+                            <img src="public/images/catalog/locks/ym-609.jpg" alt="Kilit ve Barel" loading="lazy">
+                        </div>
+                        <div class="collection-body">
+                            <span class="collection-tag" data-tr="10 Model" data-en="10 Models" data-ar="10 موديلات">10 Model</span>
+                            <h3 data-tr="Kilit &amp; Barel Sistemleri" data-en="Locks &amp; Barrels" data-ar="الأقفال والأسطوانات">Kilit &amp; Barel Sistemleri</h3>
+                            <p data-tr="40/45mm gömme kapı kilitleri, pirinç güvenlik barelleri ve elektrikli otomatlar." data-en="40/45mm mortise locks, brass security cylinders, and electric rim locks." data-ar="أقفال غاطسة وأسطوانات أمان نحاسية.">40/45mm gömme kapı kilitleri, pirinç güvenlik barelleri ve elektrikli otomatlar.</p>
+                            <span class="collection-link"><span data-tr="Modelleri Gör" data-en="View Models" data-ar="عرض الموديلات">Modelleri Gör</span> <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+
+                    <a href="products.html?cat=knobs" class="collection-card">
+                        <div class="collection-img-wrap">
+                            <img src="public/images/catalog/knobs/4025.jpg" alt="Mobilya Kulpları" loading="lazy">
+                        </div>
+                        <div class="collection-body">
+                            <span class="collection-tag" data-tr="24 Model" data-en="24 Models" data-ar="24 موديلاً">24 Model</span>
+                            <h3 data-tr="Mobilya Kulpları" data-en="Furniture Handles" data-ar="مقابض الأثاث">Mobilya Kulpları</h3>
+                            <p data-tr="96mm'den 512mm'ye kadar Krom, İnox ve Mat Siyah alüminyum mobilya kulpları." data-en="Aluminum furniture pulls from 96mm to 512mm in Chrome, Inox, and Matte Black." data-ar="مقابض أثاث من الألومنيوم بمقاسات متعددة.">96mm'den 512mm'ye kadar Krom, İnox ve Mat Siyah alüminyum mobilya kulpları.</p>
+                            <span class="collection-link"><span data-tr="Modelleri Gör" data-en="View Models" data-ar="عرض الموديلات">Modelleri Gör</span> <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+
+                    <a href="products.html?cat=chemicals" class="collection-card">
+                        <div class="collection-img-wrap">
+                            <img src="public/images/catalog/chemicals/rex-akrilik-400.jpg" alt="Boya ve Kimyasallar" loading="lazy">
+                        </div>
+                        <div class="collection-body">
+                            <span class="collection-tag" data-tr="21 Model · Rexon" data-en="21 Models · Rexon" data-ar="21 موديلاً · ريكسون">21 Model · Rexon</span>
+                            <h3 data-tr="Boya &amp; Yapı Kimyasalları" data-en="Paints &amp; Chemicals" data-ar="الدهانات والكيماويات">Boya &amp; Yapı Kimyasalları</h3>
+                            <p data-tr="Sprey boyalar, endüstriyel tinerler, hızlı yapıştırıcılar, silikon ve köpükler." data-en="Spray paints, industrial thinners, rapid adhesives, silicones, and foams." data-ar="بخاخات الطلاء والمذيبات والمواد اللاصقة والسيليكون.">Sprey boyalar, endüstriyel tinerler, hızlı yapıştırıcılar, silikon ve köpükler.</p>
+                            <span class="collection-link"><span data-tr="Modelleri Gör" data-en="View Models" data-ar="عرض الموديلات">Modelleri Gör</span> <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+
+                    <div class="collection-card collection-card-featured">
+                        <div class="collection-img-wrap">
+                            <img src="public/images/catalog/troy/brawo-ayna.jpg" alt="Brawo Kapı Kolu" loading="lazy">
+                            <span class="ecom-badge-mat" data-tr="Online Satışta" data-en="Available Online" data-ar="متاح أونلاين">Online Satışta</span>
+                        </div>
+                        <div class="collection-body">
+                            <span class="collection-tag">TR4301 · TYR4311</span>
+                            <h3 data-tr="Brawo Kapı Kolu" data-en="Brawo Door Handle" data-ar="مقبض باب Brawo">Brawo Kapı Kolu</h3>
+                            <p data-tr="400,00 ₺'den başlayan fiyatlarla hemen 3 aşamalı seçeneğini belirleyip sepete ekleyin." data-en="Configure 3-step options and add to cart starting from 400.00 TL." data-ar="اختر الخيارات الثلاثية وأضف إلى السلة.">400,00 ₺'den başlayan fiyatlarla hemen 3 aşamalı seçeneğini belirleyip sepete ekleyin.</p>
+                            <button type="button" class="btn btn-primary" data-quick-brawo="troy-brawo" style="width:100%;padding:10px 14px;font-size:0.84rem;" data-tr="Seç &amp; Sepete Ekle (400 ₺)" data-en="Configure &amp; Buy (400 ₺)" data-ar="اختر وأضف للسلة (400 ₺)">
+                                Seç &amp; Sepete Ekle (400 ₺)
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Products Grid -->
-                <div class="products-grid" id="products-grid">
-                    <!-- Product 1 (Handles) -->
-                    <div class="product-card" data-category="handles">
-                        <div class="product-image-container">
-                            <img src="public/images/product_1.jpg" alt="Rozetli Alüminyum Kapı Kolu" class="product-img">
-                        </div>
-                        <div class="product-info">
-                            <h3 class="product-name" data-tr="Rozetli Alüminyum Kapı Kolu" data-ar="مقبض باب ألومنيوم روزيت" data-en="Rosette Aluminum Door Handle">Rozetli Alüminyum Kapı Kolu</h3>
-                            <p class="product-desc" data-tr="Boyalı ve kaplamalı seçenekleriyle üretilen modern rozetli alüminyum kapı kolu." data-ar="مقبض باب ألومنيوم روزيت حديث، متوفر بخيارات مطلية ومغلفة." data-en="Modern rosette aluminum door handle with painted and plated options.">
-                                Boyalı ve kaplamalı seçenekleriyle üretilen modern rozetli alüminyum kapı kolu.
-                            </p>
-                            <div class="product-footer">
-                                <span class="product-material" data-tr="Seçenek: Boyalı ve Kaplamalı" data-ar="الخيارات: مطلية ومغلفة" data-en="Options: Painted & Plated">Seçenek: Boyalı ve Kaplamalı</span>
-                                <a href="#contact" class="quote-btn"><i class="fa-solid fa-envelope"></i> <span data-tr="Teklif Al" data-ar="طلب سعر" data-en="Get Quote">Teklif Al</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 2 (Handles) -->
-                    <div class="product-card" data-category="handles">
-                        <div class="product-image-container">
-                            <img src="public/images/product_5.png" alt="Aynalı Alüminyum Kapı Kolu" class="product-img">
-                        </div>
-                        <div class="product-info">
-                            <h3 class="product-name" data-tr="Aynalı Alüminyum Kapı Kolu" data-ar="مقبض باب ألومنيوم مع لوحة" data-en="Long Plate Aluminum Door Handle">Aynalı Alüminyum Kapı Kolu</h3>
-                            <p class="product-desc" data-tr="Boyalı ve kaplamalı yüzey seçeneklerine sahip şık aynalı alüminyum kapı kolu." data-ar="مقبض باب ألومنيوم أنيق ذو لوحة طويلة، متوفر بخيارات طلاء وتغليف مختلفة." data-en="Elegant long plate aluminum door handle with painted and plated finish options.">
-                                Boyalı ve kaplamalı yüzey seçeneklerine sahip şık aynalı alüminyum kapı kolu.
-                            </p>
-                            <div class="product-footer">
-                                <span class="product-material" data-tr="Seçenek: Boyalı ve Kaplamalı" data-ar="الخيارات: مطلية ومغلفة" data-en="Options: Painted & Plated">Seçenek: Boyalı ve Kaplamalı</span>
-                                <a href="#contact" class="quote-btn"><i class="fa-solid fa-envelope"></i> <span data-tr="Teklif Al" data-ar="طلب سعر" data-en="Get Quote">Teklif Al</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 3 (Handles) -->
-                    <div class="product-card" data-category="handles">
-                        <div class="product-image-container">
-                            <img src="public/images/product_2.jpg" alt="Zamak Kapı Kolu" class="product-img">
-                        </div>
-                        <div class="product-info">
-                            <h3 class="product-name" data-tr="Zamak Kapı Kolu" data-ar="مقبض باب زاماك" data-en="Zamak Door Handle">Zamak Kapı Kolu</h3>
-                            <p class="product-desc" data-tr="Boyalı ve kaplamalı modern tasarımlara sahip, dayanıklı zamak kapı kolu." data-ar="مقبض باب زاماك متين يتميز بتصاميم حديثة مطلية ومغلفة." data-en="Durable zamak door handle featuring modern painted and plated designs.">
-                                Boyalı ve kaplamalı modern tasarımlara sahip, dayanıklı zamak kapı kolu.
-                            </p>
-                            <div class="product-footer">
-                                <span class="product-material" data-tr="Seçenek: Boyalı ve Kaplamalı" data-ar="الخيارات: مطلية ومغلفة" data-en="Options: Painted & Plated">Seçenek: Boyalı ve Kaplamalı</span>
-                                <a href="#contact" class="quote-btn"><i class="fa-solid fa-envelope"></i> <span data-tr="Teklif Al" data-ar="طلب سعر" data-en="Get Quote">Teklif Al</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 4 (Handles) -->
-                    <div class="product-card" data-category="handles">
-                        <div class="product-image-container">
-                            <img src="public/images/satin_project.png" alt="Paslanmaz Kapı Kolu" class="product-img">
-                        </div>
-                        <div class="product-info">
-                            <h3 class="product-name" data-tr="Paslanmaz Kapı Kolu" data-ar="مقبض باب فولاذ مقاوم للصدأ" data-en="Stainless Steel Door Handle">Paslanmaz Kapı Kolu</h3>
-                            <p class="product-desc" data-tr="Mat ve parlak yüzey seçenekleriyle, yüksek dayanımlı paslanmaz çelik kapı kolu." data-ar="مقبض باب من الفولاذ المقاوم للصدأ عالي المتانة مع خيارات مطفية ولامعة." data-en="High-durability stainless steel door handle with satin and polished options.">
-                                Mat ve parlak yüzey seçenekleriyle, yüksek dayanımlı paslanmaz çelik kapı kolu.
-                            </p>
-                            <div class="product-footer">
-                                <span class="product-material" data-tr="Malzeme: Paslanmaz Çelik" data-ar="المواد: فولاذ مقاوم للصدأ" data-en="Material: Stainless Steel">Malzeme: Paslanmaz Çelik</span>
-                                <a href="#contact" class="quote-btn"><i class="fa-solid fa-envelope"></i> <span data-tr="Teklif Al" data-ar="طلب سعر" data-en="Get Quote">Teklif Al</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 5 (Locks) -->
-                    <div class="product-card" data-category="locks">
-                        <div class="product-image-container">
-                            <img src="public/images/product_4.png" alt="Sessiz İç Oda Kapı Kilidi" class="product-img">
-                        </div>
-                        <div class="product-info">
-                            <h3 class="product-name" data-tr="Sessiz İç Oda Kapı Kilidi" data-ar="قفل غرفة داخلي صامت" data-en="Silent Indoor Room Lock">Sessiz İç Oda Kapı Kilidi</h3>
-                            <p class="product-desc" data-tr="Poliamid dilli sessiz mekanizmaya sahip, nikel, sarı ve siyah kaplama seçenekli gömme iç oda kapı kilidi." data-ar="قفل باب غرفة داخلي صامت ذو لسان بولي أميد، متوفر بطلاء النيكل والأصفر والأسود." data-en="Silent polyamide latch mortise room door lock with nickel, gold/yellow, and black plating options.">
-                                Poliamid dilli sessiz mekanizmaya sahip, nikel, sarı ve siyah kaplama seçenekli gömme iç oda kapı kilidi.
-                            </p>
-                            <div class="product-footer">
-                                <span class="product-material" data-tr="Kaplama: Nikel / Sarı / Siyah" data-ar="الطلاء: نيكل / أصفر / أسود" data-en="Plating: Nickel / Gold / Black">Kaplama: Nikel / Sarı / Siyah</span>
-                                <a href="#contact" class="quote-btn"><i class="fa-solid fa-envelope"></i> <span data-tr="Teklif Al" data-ar="طلب سعر" data-en="Get Quote">Teklif Al</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 6 (Locks) -->
-                    <div class="product-card" data-category="locks">
-                        <div class="product-image-container">
-                            <img src="public/images/product_8.png" alt="Normal İç Oda Kapı Kilidi" class="product-img">
-                        </div>
-                        <div class="product-info">
-                            <h3 class="product-name" data-tr="Normal İç Oda Kapı Kilidi" data-ar="قفل غرفة داخلي عادي" data-en="Normal Indoor Room Lock">Normal İç Oda Kapı Kilidi</h3>
-                            <p class="product-desc" data-tr="Klasik anahtarlı mekanizmaya sahip, nikel, sarı ve siyah kaplama seçenekli gömme iç oda kapı kilidi." data-ar="قفل باب غرفة داخلي كلاسيكي بمفتاح، متوفر بطلاء النيكل والأصفر والأسود." data-en="Classic key-operated mortise room door lock with nickel, gold/yellow, and black plating options.">
-                                Klasik anahtarlı mekanizmaya sahip, nikel, sarı ve siyah kaplama seçenekli gömme iç oda kapı kilidi.
-                            </p>
-                            <div class="product-footer">
-                                <span class="product-material" data-tr="Kaplama: Nikel / Sarı / Siyah" data-ar="الطلاء: نيكل / أصفر / أسود" data-en="Plating: Nickel / Gold / Black">Kaplama: Nikel / Sarı / Siyah</span>
-                                <a href="#contact" class="quote-btn"><i class="fa-solid fa-envelope"></i> <span data-tr="Teklif Al" data-ar="طلب سعر" data-en="Get Quote">Teklif Al</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 7 (Hinges) -->
-                    <div class="product-card" data-category="hinges">
-                        <div class="product-image-container">
-                            <img src="public/images/product_6.png" alt="Kelebek Menteşe" class="product-img">
-                        </div>
-                        <div class="product-info">
-                            <h3 class="product-name" data-tr="Kelebek Menteşe" data-ar="مفصلة فراشة" data-en="Butterfly Hinge">Kelebek Menteşe</h3>
-                            <p class="product-desc" data-tr="Demir, alüminyum, paslanmaz ve pirinç malzemeden; nikel, sarı ve siyah kaplama seçenekli kelebek menteşe (paslanmaz hariç)." data-ar="مفصلة فراشة مصنوعة من الحديد، الألومنيوم، الفولاذ، والنحاس؛ مع خيارات طلاء النيكل والأصفر والأسود (باستثناء الفولاذ)." data-en="Butterfly hinge in iron, aluminum, stainless steel, and brass; with nickel, yellow, and black plating options (except stainless).">
-                                Demir, alüminyum, paslanmaz ve pirinç malzemeden; nikel, sarı ve siyah kaplama seçenekli kelebek menteşe (paslanmaz hariç).
-                            </p>
-                            <div class="product-footer">
-                                <span class="product-material" data-tr="Renk: Nikel / Sarı / Siyah" data-ar="اللون: نيكل / أصفر / أسود" data-en="Color: Nickel / Gold / Black">Renk: Nikel / Sarı / Siyah</span>
-                                <a href="#contact" class="quote-btn"><i class="fa-solid fa-envelope"></i> <span data-tr="Teklif Al" data-ar="طلب سعر" data-en="Get Quote">Teklif Al</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 8 (Hinges) -->
-                    <div class="product-card" data-category="hinges">
-                        <div class="product-image-container">
-                            <img src="public/images/product_7.png" alt="Cerman Menteşe" class="product-img">
-                        </div>
-                        <div class="product-info">
-                            <h3 class="product-name" data-tr="Cerman Menteşe" data-ar="مفصلة جيرمان" data-en="German Butt Hinge">Cerman Menteşe</h3>
-                            <p class="product-desc" data-tr="Demir, alüminyum, paslanmaz ve pirinç malzemeden; nikel, sarı ve siyah kaplama seçenekli cerman menteşe (paslanmaz hariç)." data-ar="مفصلة جيرمان مصنوعة من الحديد، الألومنيوم، الفولاذ، والنحاس؛ مع خيارات طلاء النيكل والأصفر والأسود (باستثناء الفولاذ)." data-en="German butt hinge in iron, aluminum, stainless steel, and brass; with nickel, yellow, and black plating options (except stainless).">
-                                Demir, alüminyum, paslanmaz ve pirinç malzemeden; nikel, sarı ve siyah kaplama seçenekli cerman menteşe (paslanmaz hariç).
-                            </p>
-                            <div class="product-footer">
-                                <span class="product-material" data-tr="Renk: Nikel / Sarı / Siyah" data-ar="اللون: نيكل / أصفر / أسود" data-en="Color: Nickel / Gold / Black">Renk: Nikel / Sarı / Siyah</span>
-                                <a href="#contact" class="quote-btn"><i class="fa-solid fa-envelope"></i> <span data-tr="Teklif Al" data-ar="طلب سعر" data-en="Get Quote">Teklif Al</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 9 (Hinges) -->
-                    <div class="product-card" data-category="hinges">
-                        <div class="product-image-container">
-                            <img src="public/images/product_9.png" alt="Universal Menteşe" class="product-img">
-                        </div>
-                        <div class="product-info">
-                            <h3 class="product-name" data-tr="Universal Menteşe" data-ar="مفصلة يونيفرسال" data-en="Universal Hinge">Universal Menteşe</h3>
-                            <p class="product-desc" data-tr="Demir, alüminyum, paslanmaz ve pirinç malzemeden; nikel, sarı ve siyah kaplama seçenekli universal menteşe (paslanmaz hariç)." data-ar="مفصلة يونيفرسال مصنوعة من الحديد، الألومنيوم، الفولاذ، والنحاس؛ مع خيارات طلاء النيكل والأصفر والأسود (باستثناء الفولاذ)." data-en="Universal hinge in iron, aluminum, stainless steel, and brass; with nickel, yellow, and black plating options (except stainless).">
-                                Demir, alüminyum, paslanmaz ve pirinç malzemeden; nikel, sarı ve siyah kaplama seçenekli universal menteşe (paslanmaz hariç).
-                            </p>
-                            <div class="product-footer">
-                                <span class="product-material" data-tr="Renk: Nikel / Sarı / Siyah" data-ar="اللون: نيكل / أصفر / أسود" data-en="Color: Nickel / Gold / Black">Renk: Nikel / Sarı / Siyah</span>
-                                <a href="#contact" class="quote-btn"><i class="fa-solid fa-envelope"></i> <span data-tr="Teklif Al" data-ar="طلب سعر" data-en="Get Quote">Teklif Al</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-
+                <div style="text-align:center;margin-top:42px;">
+                    <a href="products.html" class="btn btn-primary" style="padding: 16px 34px; font-size: 1rem;">
+                        <i class="fa-solid fa-grid-2" style="margin-right:8px;" aria-hidden="true"></i>
+                        <span data-tr="Tüm Ürün Kataloğuna Git (150 Model)" data-en="Open Full Product Catalog (150 Models)" data-ar="افتح كتالوج المنتجات الكامل (150 موديلاً)">Tüm Ürün Kataloğuna Git (150 Model)</span>
+                    </a>
                 </div>
             </div>
         </section>
@@ -301,42 +226,38 @@
                 <div class="section-header-center">
                     <div class="section-badge" data-tr="Neden MMZARA?" data-ar="لماذا MMZARA؟" data-en="Why MMZARA?">Neden MMZARA?</div>
                     <h2 class="section-title" data-tr="Fark Yaratan Üretim Gücümüz" data-ar="قوتنا الإنتاجية التي تصنع الفارق" data-en="Our Production Power Makes a Difference">Fark Yaratan Üretim Gücümüz</h2>
-                    <p class="section-subtitle" data-tr="Tasarımdan sevkiyata kadar yüksek adetli üretim kapasitesi, malzeme çeşitliliği ve en rekabetçi fiyat garantisi." data-ar="قدرة إنتاجية عالية للمشاريع الكبيرة من التصميم إلى الشحن وتنوع المواد وضمان الأسعار الأكثر تنافسية." data-en="High-volume production capacity, material diversity, and the most competitive price guarantee from design to shipment.">
-                        Tasarımdan sevkiyata kadar yüksek adetli üretim kapasitesi, malzeme çeşitliliği ve en rekabetçi fiyat garantisi.
+                    <p class="section-subtitle" data-tr="Tasarımdan sevkiyata kadar yüksek adetli üretim kapasitesi, malzeme çeşitliliği ve güvenli e-ticaret altyapısı." data-ar="قدرة إنتاجية عالية للمشاريع الكبيرة من التصميم إلى الشحن وتنوع المواد." data-en="High-volume production capacity, material diversity, and secure e-commerce fulfillment from design to shipment.">
+                        Tasarımdan sevkiyata kadar yüksek adetli üretim kapasitesi, malzeme çeşitliliği ve güvenli e-ticaret altyapısı.
                     </p>
                 </div>
 
                 <div class="features-grid">
-                    <!-- Feature 1 -->
                     <div class="feature-card">
                         <div class="feature-icon"><i class="fa-solid fa-layer-group"></i></div>
                         <h3 class="feature-title" data-tr="Malzeme Çeşitliliği" data-ar="تنوع المواد" data-en="Material Diversity">Malzeme Çeşitliliği</h3>
-                        <p class="feature-desc" data-tr="Projelerinizin gereksinimlerine göre alüminyum, zamak ve paslanmaz çelikten en yüksek kalite standartlarında üretim." data-ar="الإنتاج من الألومنيوم والزاماك والفولاذ المقاوم للصدأ بأعلى معايير الجودة وفقًا لمتطلبات مشروعك." data-en="Production from aluminum, zamak, and stainless steel at the highest quality standards according to your project requirements.">
-                            Projelerinizin gereksinimlerine göre alüminyum, zamak ve paslanmaz çelikten en yüksek kalite standartlarında üretim.
+                        <p class="feature-desc" data-tr="Alüminyum, zamak, paslanmaz çelik, pirinç ve sac ham maddelerinden uluslararası standartlarda üretim." data-ar="الإنتاج من الألومنيوم والزاماك والفولاذ المقاوم للصدأ بأعلى معايير الجودة." data-en="Production from aluminum, zamak, stainless steel, brass, and sheet metal at international quality standards.">
+                            Alüminyum, zamak, paslanmaz çelik, pirinç ve sac ham maddelerinden uluslararası standartlarda üretim.
                         </p>
                     </div>
-                    <!-- Feature 2 -->
                     <div class="feature-card">
-                        <div class="feature-icon"><i class="fa-solid fa-compass-drafting"></i></div>
-                        <h3 class="feature-title" data-tr="Ergonomik Tasarım" data-ar="تصميم مريح" data-en="Ergonomic Design">Ergonomik Tasarım</h3>
-                        <p class="feature-desc" data-tr="Sadece şık değil, aynı zamanda mükemmel tutuş hissi ve pürüzsüz çalışma mekanizması sunan tasarımlar." data-ar="تصاميم ليست أنيقة فحسب، بل توفر أيضًا إحساسًا مثاليًا بقبضة اليد وآلية عمل سلسة." data-en="Designs that are not only stylish but also offer a perfect grip feel and smooth operating mechanism.">
-                            Sadece şık değil, aynı zamanda mükemmel tutuş hissi ve pürüzsüz çalışma mekanizması sunan tasarımlar.
+                        <div class="feature-icon"><i class="fa-solid fa-palette"></i></div>
+                        <h3 class="feature-title" data-tr="12 Özel Yüzey Rengi" data-ar="12 لوناً خاصاً" data-en="12 Custom Finishes">12 Özel Yüzey Rengi</h3>
+                        <p class="feature-desc" data-tr="Albrifin, İnox, Nikel, Füme, Antik ve yeni Mat Siyah ile İnox Boyalı kaplamalarla her projeye uyum." data-ar="تشكيلة واسعة من الألوان تشمل الأسود المطفي والإينوكس المطلي." data-en="Compatible with every architectural style including Matte Black and Painted Inox finishes.">
+                            Albrifin, İnox, Nikel, Füme, Antik ve yeni Mat Siyah ile İnox Boyalı kaplamalarla her projeye uyum.
                         </p>
                     </div>
-                    <!-- Feature 3 -->
                     <div class="feature-card">
-                        <div class="feature-icon"><i class="fa-solid fa-arrows-spin"></i></div>
-                        <h3 class="feature-title" data-tr="Geniş Donanım Gamı" data-ar="مجموعة واسعة من الأجهزة" data-en="Wide Hardware Range">Geniş Donanım Gamı</h3>
-                        <p class="feature-desc" data-tr="Kapı kollarının yanı sıra projelerinizin ihtiyacı olan menteşeler, kilit mekanizmaları ve tüm kapı donanım aksesuarları." data-ar="بالإضافة إلى مقابض الأبواب، نقدم المفصلات وآليات الأقفال وجميع ملحقات أجهزة الأبواب التي تحتاجها مشاريعك." data-en="In addition to door handles, we offer hinges, lock mechanisms, and all door hardware accessories for your projects.">
-                            Kapı kollarının yanı sıra projelerinizin ihtiyacı olan menteşeler, kilit mekanizmaları ve tüm kapı donanım aksesuarları.
+                        <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h3 class="feature-title" data-tr="Güvenli Online Ödeme" data-ar="دفع إلكتروني آمن" data-en="Secure Online Checkout">Güvenli Online Ödeme</h3>
+                        <p class="feature-desc" data-tr="256-bit SSL şifreleme, 3D Secure kart ödemesi, taksit imkânı ve 14 gün yasal iade güvencesi." data-ar="تشفير SSL والدفع الآمن بـ 3D Secure وضمان الإرجاع خلال 14 يوماً." data-en="256-bit SSL encryption, 3D Secure card payments, installments, and 14-day return guarantee.">
+                            256-bit SSL şifreleme, 3D Secure kart ödemesi, taksit imkânı ve 14 gün yasal iade güvencesi.
                         </p>
                     </div>
-                    <!-- Feature 4 -->
                     <div class="feature-card">
-                        <div class="feature-icon"><i class="fa-solid fa-industry"></i></div>
-                        <h3 class="feature-title" data-tr="Doğrudan Üretici Fiyatı" data-ar="سعر المصنع المباشر" data-en="Direct Manufacturer Price">Doğrudan Üretici Fiyatı</h3>
-                        <p class="feature-desc" data-tr="Üreticiden doğrudan tedarik avantajı ile yüksek adetlerde en rekabetçi fiyatlandırma ve hızlı teslimat süreleri." data-ar="الأسعار الأكثر تنافسية وأوقات التسليم السريعة للكميات الكبيرة مع ميزة التوريد المباشr من المصنع." data-en="Most competitive pricing and fast delivery times for high-volume orders with direct manufacturer sourcing.">
-                            Üreticiden doğrudan tedarik avantajı ile yüksek adetlerde en rekabetçi fiyatlandırma ve hızlı teslimat süreleri.
+                        <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                        <h3 class="feature-title" data-tr="Doğrudan Fabrikadan Kargo" data-ar="شحن مباشر من المصنع" data-en="Direct Factory Dispatch">Doğrudan Fabrikadan Kargo</h3>
+                        <p class="feature-desc" data-tr="2.500 ₺ üzeri siparişlerde ücretsiz kargo ve stoklu ürünlerde 1-3 iş gününde hızlı sevk." data-ar="شحن مجاني للطلبات فوق 2500 ليرة تركية وإرسال سريع خلال 1-3 أيام عمل." data-en="Free shipping on orders over 2,500 TL and fast dispatch within 1-3 business days.">
+                            2.500 ₺ üzeri siparişlerde ücretsiz kargo ve stoklu ürünlerde 1-3 iş gününde hızlı sevk.
                         </p>
                     </div>
                 </div>
@@ -347,14 +268,13 @@
         <section class="contact-section" id="contact">
             <div class="section-container">
                 <div class="contact-grid">
-                    <!-- Contact Info -->
                     <div class="contact-info-column">
                         <div class="section-badge" data-tr="İletişim" data-ar="اتصل بنا" data-en="Contact">İletişim</div>
                         <h2 class="section-title" data-tr="Bizimle İletişime Geçin" data-ar="اتصل بنا" data-en="Get In Touch">Bizimle İletişime Geçin</h2>
-                        <p class="text-description" data-tr="Projeleriniz için özel üretim teklifleri, toptan alım şartları veya ürün kataloglarımız hakkında bilgi almak için bizimle iletişime geçebilirsiniz." data-ar="يمكنك الاتصال بنا للحصول على عروض إنتاج خاصة لمشاريعك، أو شروط الشراء بالجملة، أو معلومات حول كتالوجات منتجاتنا." data-en="Contact us to get information about custom production quotes for your projects, wholesale terms, or our product catalogs.">
-                            Projeleriniz için özel üretim teklifleri, toptan alım şartları veya ürün kataloglarımız hakkında bilgi almak için bizimle iletişime geçebilirsiniz.
+                        <p class="text-description" data-tr="Projeleriniz için özel üretim teklifleri, toptan alım şartları veya sipariş desteği için bizimle iletişime geçebilirsiniz." data-ar="يمكنك الاتصال بنا للحصول على عروض إنتاج خاصة لمشاريعك، أو شروط الشراء بالجملة." data-en="Contact us for custom project production quotes, wholesale terms, or order support.">
+                            Projeleriniz için özel üretim teklifleri, toptan alım şartları veya sipariş desteği için bizimle iletişime geçebilirsiniz.
                         </p>
-                        
+
                         <div class="contact-details">
                             <div class="detail-item">
                                 <div class="detail-icon"><i class="fa-solid fa-location-dot"></i></div>
@@ -374,25 +294,24 @@
                         </div>
 
                         <div class="social-links">
-                            <a href="https://www.instagram.com/mmzarametal/" target="_blank" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                            <a href="https://www.instagram.com/mmzarametal/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
                         </div>
                     </div>
 
-                    <!-- Contact Form -->
                     <div class="contact-form-column">
                         <form class="contact-form" id="contact-form">
                             <div class="form-group">
                                 <label for="form-name" data-tr="Adınız Soyadınız" data-ar="الاسم الكامل" data-en="Your Name">Adınız Soyadınız</label>
-                                <input type="text" id="form-name" name="name" required placeholder="Örn. Ahmet Yılmaz">
+                                <input type="text" id="form-name" name="name" autocomplete="name" required placeholder="Örn. Ahmet Yılmaz">
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="form-email" data-tr="E-Posta Adresi" data-ar="البريد الإلكتروني" data-en="Email Address">E-Posta Adresi</label>
-                                    <input type="email" id="form-email" name="email" required placeholder="name@company.com">
+                                    <input type="email" id="form-email" name="email" autocomplete="email" required placeholder="name@company.com">
                                 </div>
                                 <div class="form-group">
                                     <label for="form-phone" data-tr="Telefon Numarası" data-ar="رقم الهاتف" data-en="Phone Number">Telefon Numarası</label>
-                                    <input type="tel" id="form-phone" name="phone" placeholder="+90 5xx xxx xx xx">
+                                    <input type="tel" id="form-phone" name="phone" autocomplete="tel" placeholder="+90 5xx xxx xx xx">
                                 </div>
                             </div>
                             <div class="form-group">
@@ -400,7 +319,10 @@
                                 <textarea id="form-message" name="message" rows="5" required placeholder="Taleplerinizi veya sormak istediklerinizi yazınız..."></textarea>
                             </div>
                             <button type="submit" class="btn btn-primary btn-block" id="form-submit">
-                                <span data-tr="Mesajı Gönder" data-ar="إرسال الرسالة" data-en="Send Message">Mesajı Gönder</span> <i class="fa-solid fa-paper-plane"></i>
+                                <span data-tr="Mesajı Gönder" data-en="Send Message" data-ar="إرسال الرسالة">Mesajı Gönder</span> <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                            <button type="button" class="sidebar-reset-btn" id="direct-mailto-btn" style="padding:11px;font-size:0.86rem;">
+                                <i class="fa-regular fa-envelope"></i> <span data-tr="E-Posta Uygulamasıyla Doğrudan Gönder (info@mmzara.com)" data-en="Send Directly via Email App (info@mmzara.com)" data-ar="إرسال مباشر عبر تطبيق البريد الإلكتروني">E-Posta Uygulamasıyla Doğrudan Gönder (info@mmzara.com)</span>
                             </button>
                             <div class="form-message-status" id="form-status"></div>
                         </form>
@@ -410,24 +332,119 @@
         </section>
     </main>
 
-    <!-- Footer -->
+    <!-- PayTR / iyzico Compliant E-Commerce Footer -->
     <footer class="main-footer">
-        <div class="footer-container">
-            <div class="footer-logo">
-                <img src="public/images/logo.png" alt="MMZARA METAL" class="footer-logo-img">
-                <div class="logo-text-group">
-                    <span class="logo-text">MMZARA</span>
-                    <span class="logo-subtext">METAL</span>
+        <div class="ecom-footer-grid">
+            <div>
+                <div class="footer-logo" style="margin-bottom: 14px;">
+                    <img src="public/images/logo.png" alt="MMZARA METAL" class="footer-logo-img">
+                    <div class="logo-text-group">
+                        <span class="logo-text">MMZARA</span>
+                        <span class="logo-subtext">METAL</span>
+                    </div>
+                </div>
+                <p style="font-size: 0.84rem; color: var(--color-dark-muted); line-height: 1.6;">
+                    <span data-tr="Osmangazi Mh. Küçük Ayazma Cd. No:52A Esenyurt / İstanbul, Türkiye" data-en="Osmangazi Mh. Kucuk Ayazma Cd. No:52A Esenyurt / Istanbul, Turkey" data-ar="حي عثمان غازي، شارع كوتشوك أيازما رقم 52A، إسنيورت / إسطنبول">Osmangazi Mh. Küçük Ayazma Cd. No:52A Esenyurt / İstanbul, Türkiye</span><br>
+                    <span data-tr="E-Posta:" data-en="Email:" data-ar="البريد الإلكتروني:">E-Posta:</span> <a href="mailto:info@mmzara.com" style="color: #ffffff;">info@mmzara.com</a><br>
+                    <span data-tr="Çalışma Saatleri: Pzt–Cmt 08:30 – 18:00" data-en="Hours: Mon–Sat 08:30 – 18:00" data-ar="ساعات العمل: الإثنين–السبت 08:30 – 18:00">Çalışma Saatleri: Pzt–Cmt 08:30 – 18:00</span>
+                </p>
+            </div>
+
+            <div>
+                <h4 class="footer-col-title" data-tr="Kategoriler" data-en="Categories" data-ar="الفئات">Kategoriler</h4>
+                <ul class="footer-links-list">
+                    <li><a href="products.html?cat=handles" data-tr="Kapı Kolları (Alüminyum &amp; Zamak)" data-en="Door Handles (Aluminum &amp; Zamak)" data-ar="مقابض الأبواب">Kapı Kolları (Alüminyum &amp; Zamak)</a></li>
+                    <li><a href="products.html?cat=hinges" data-tr="Menteşe Çeşitleri" data-en="Hinges" data-ar="المفصلات">Menteşe Çeşitleri</a></li>
+                    <li><a href="products.html?cat=locks" data-tr="Kilit &amp; Barel Sistemleri" data-en="Locks &amp; Barrels" data-ar="الأقفال">Kilit &amp; Barel Sistemleri</a></li>
+                    <li><a href="products.html?cat=knobs" data-tr="Mobilya Kulpları" data-en="Furniture Handles" data-ar="مقابض الأثاث">Mobilya Kulpları</a></li>
+                    <li><a href="products.html?cat=chemicals" data-tr="Rexon Boya &amp; Kimyasallar" data-en="Rexon Paints &amp; Chemicals" data-ar="الدهانات والكيماويات">Rexon Boya &amp; Kimyasallar</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="footer-col-title" data-tr="Yasal Bilgilendirme" data-en="Legal Policies" data-ar="المعلومات القانونية">Yasal Bilgilendirme</h4>
+                <ul class="footer-links-list">
+                    <li><a href="legal.html#mesafeli-satis" data-tr="Mesafeli Satış Sözleşmesi" data-en="Distance Sales Agreement" data-ar="اتفاقية البيع عن بعد">Mesafeli Satış Sözleşmesi</a></li>
+                    <li><a href="legal.html#on-bilgilendirme" data-tr="Ön Bilgilendirme Formu" data-en="Preliminary Information" data-ar="نموذج المعلومات المسبقة">Ön Bilgilendirme Formu</a></li>
+                    <li><a href="legal.html#iptal-iade" data-tr="İptal &amp; İade Koşulları" data-en="Return &amp; Refund Policy" data-ar="سياسة الإلغاء والإرجاع">İptal &amp; İade Koşulları</a></li>
+                    <li><a href="legal.html#teslimat" data-tr="Teslimat &amp; Kargo Bilgileri" data-en="Shipping &amp; Delivery" data-ar="معلومات الشحن والتوصيل">Teslimat &amp; Kargo Bilgileri</a></li>
+                    <li><a href="legal.html#kvkk" data-tr="KVKK &amp; Gizlilik Politikası" data-en="Privacy Policy (KVKK)" data-ar="سياسة الخصوصية">KVKK &amp; Gizlilik Politikası</a></li>
+                    <li><a href="legal.html#cerez" data-tr="Çerez Politikası" data-en="Cookie Policy" data-ar="سياسة ملفات تعريف الارتباط">Çerez Politikası</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="footer-col-title" data-tr="Güvenli Ödeme" data-en="Secure Payment" data-ar="الدفع الآمن">Güvenli Ödeme</h4>
+                <p style="font-size: 0.82rem; color: var(--color-dark-muted); margin-bottom: 10px;" data-tr="256-bit SSL sertifikası ve 3D Secure güvencesiyle PayTR / iyzico uyumlu güvenli ödeme altyapısı." data-en="PayTR / iyzico compatible checkout protected with 256-bit SSL encryption and 3D Secure." data-ar="بنية دفع آمنة متوافقة مع PayTR و iyzico مع تشفير SSL 256 بت.">
+                    256-bit SSL sertifikası ve 3D Secure güvencesiyle PayTR / iyzico uyumlu güvenli ödeme altyapısı.
+                </p>
+                <div class="payment-badges-row">
+                    <span class="pay-pill"><i class="fa-solid fa-lock"></i> 256-BIT SSL</span>
+                    <span class="pay-pill">VISA</span>
+                    <span class="pay-pill">MASTERCARD</span>
+                    <span class="pay-pill">TROY</span>
+                    <span class="pay-pill">3D SECURE</span>
                 </div>
             </div>
-            <div class="footer-copy">
-                <p>&copy; 2026 MMZARA METAL. <span data-tr="Tüm hakları saklıdır." data-ar="كل الحقوق محفوظة." data-en="All rights reserved.">Tüm hakları saklıdır.</span></p>
-                <p class="designer-text" data-tr="Tasarım & Geliştirme: Selim Albayrak" data-ar="تصميم وتطوير: سليم البيرق" data-en="Designed & Developed by Selim Albayrak">Tasarım & Geliştirme: Selim Albayrak</p>
-            </div>
+        </div>
+
+        <div class="footer-bottom-bar">
+            <span>&copy; 2026 MMZARA METAL. <span data-tr="Tüm hakları saklıdır." data-ar="كل الحقوق محفوظة." data-en="All rights reserved.">Tüm hakları saklıdır.</span></span>
+            <span data-tr="Tasarım &amp; Geliştirme: Selim Albayrak" data-en="Designed &amp; Developed by Selim Albayrak" data-ar="تصميم وتطوير: سليم البيرق">Tasarım &amp; Geliştirme: Selim Albayrak</span>
         </div>
     </footer>
 
-    <!-- Main JavaScript -->
+    <!-- 3-Step Product Configurator Modal -->
+    <dialog id="product-modal" class="ecom-dialog" closedby="any" aria-labelledby="pm-title">
+        <div class="dialog-header">
+            <h1 id="pm-title" class="dialog-title">Ürün Seçenekleri</h1>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn" aria-label="Kapat" autofocus>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+        <div class="configurator-body" id="pm-body"></div>
+    </dialog>
+
+    <!-- Shopping Cart Drawer -->
+    <dialog id="cart-dialog" class="cart-dialog" closedby="any" aria-labelledby="cart-title">
+        <div class="dialog-header">
+            <h1 id="cart-title" class="dialog-title"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> <span id="cart-title-text">Sepetim</span></h1>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn" aria-label="Sepeti kapat" autofocus>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+        <div class="shipping-progress-bar" id="cart-shipping-bar"></div>
+        <div class="cart-items-list" id="cart-items-list"></div>
+        <div class="cart-footer" id="cart-footer"></div>
+    </dialog>
+
+    <!-- PayTR / iyzico Ready Checkout Dialog -->
+    <dialog id="checkout-dialog" class="ecom-dialog checkout-dialog" closedby="closerequest" aria-labelledby="checkout-title">
+        <div class="dialog-header">
+            <h1 id="checkout-title" class="dialog-title"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span id="checkout-title-text">Güvenli Ödeme</span></h1>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn" aria-label="Ödemeyi kapat">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+        <div class="checkout-steps-bar" id="checkout-steps-bar">
+            <div class="checkout-step-pill active" data-step="1" id="co-pill-1">1. Teslimat &amp; Fatura</div>
+            <div class="checkout-step-pill" data-step="2" id="co-pill-2">2. Ödeme Yöntemi</div>
+            <div class="checkout-step-pill" data-step="3" id="co-pill-3">3. Sipariş Özeti</div>
+        </div>
+        <div class="checkout-body" id="checkout-body"></div>
+    </dialog>
+
+    <!-- Toast Notification -->
+    <div id="ecom-toast" class="ecom-toast" role="status" aria-live="polite"></div>
+
+    <!-- Scripts -->
     <script src="app.js"></script>
+    <script src="ecommerce.js"></script>
 </body>
 </html>

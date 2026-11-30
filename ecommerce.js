@@ -1,0 +1,1772 @@
+/**
+ * MMZARA METAL - E-Commerce Catalog, 3-Step Configurator, Quote/Mailto Mode, Cart & PayTR/iyzico Checkout
+ */
+(() => {
+    const LS_OVERRIDE_KEY = 'mmzara_catalog_override';
+    const LS_CART_KEY = 'mmzara_cart';
+    const LS_ORDERS_KEY = 'mmzara_orders';
+    const LS_PAYMENT_KEY = 'mmzara_payment_config';
+
+    const I18N = {
+        tr: {
+            searchPlaceholder: 'Model adı, ürün kodu (ör. TR101, 100, 2007) veya özellik ara...',
+            sortFeatured: 'Önerilen Sıralama',
+            sortPriceAsc: 'Fiyat: Düşükten Yükseğe',
+            sortPriceDesc: 'Fiyat: Yüksekten Düşüğe',
+            sortNameAsc: 'İsim: A - Z',
+            productsListed: (n) => `${n} ürün listeleniyor`,
+            allMaterials: (n) => `Tüm Hammaddeler (${n})`,
+            allMaterialsShort: 'Tüm Hammaddeler',
+            rosetteAll: 'Tümü',
+            rosetteKare: 'Kare Rozet',
+            rosetteYuvarlak: 'Yuvarlak Rozet',
+            priceMinPlaceholder: 'Min ₺',
+            priceMaxPlaceholder: 'Max ₺',
+            filtersBtn: 'Filtreler',
+            noResultsTitle: 'Eşleşen ürün bulunamadı',
+            noResultsDesc: 'Filtreleri veya arama kelimesini değiştirerek tekrar deneyebilirsiniz.',
+            showAllBtn: 'Tüm Ürünleri Göster',
+            vatIncluded: 'KDV Dahil',
+            quoteLabel: 'Teklif Alınız',
+            quoteBanner: 'Teklif Üzerine Fiyatlandırılır',
+            quoteNote: 'Seçtiğiniz özellikler doğrudan mailinize eklenir',
+            btnSelectAdd: 'Seçenekleri Seç & Sepete Ekle',
+            btnSelect3Add: '3 Aşamalı Seç & Sepete Ekle',
+            btnSelectQuote: 'Seçenekleri Seç & Teklif Al',
+            btnSelect3Quote: '3 Aşamalı Seç & Teklif Al',
+            outOfStock: 'Stokta Yok',
+            moreColors: (n) => `+${n} renk (Mat Siyah & İnox Boyalı dahil)`,
+            loadMore: (add, rem) => `Daha Fazla Ürün Göster (+${add} / Kalan ${rem})`,
+            showingAll: (n) => `Tüm ${n} ürün gösteriliyor`,
+            step1Mount: 'Ayna mı Rozet mi?',
+            mountAyna: 'Aynalı',
+            mountRozet: (isKare) => `Rozetli (${isKare ? 'Kare' : 'Yuvarlak'})`,
+            step2Color: 'Renk Seçimi (12 Renk)',
+            step3Lock: 'Kilit Tipi Seçimi (Oda / Yale / WC)',
+            stepOptModel: 'Model / Ölçü Seçimi',
+            stepOptFinish: 'Kaplama / Renk Seçimi',
+            lockOda: 'Oda (Anahtarlı)',
+            lockYale: 'Yale (Silindirli)',
+            lockWc: 'WC (Banyo / Tuvalet)',
+            included: 'Dahil',
+            skuLabel: 'Stok Kodu (SKU)',
+            materialLabel: 'Hammadde',
+            dimsLabel: 'Ölçü / Tip',
+            shippingLabel: 'Teslimat',
+            shippingTime: '1–3 İş Gününde Kargo',
+            perPieceVat: (p) => `(${p} / adet · KDV Dahil)`,
+            addToCartBtn: 'Sepete Ekle',
+            emailQuoteBtn: 'E-Posta ile Teklif Al (info@mmzara.com)',
+            formQuoteLink: 'İletişim Formundan Gönder',
+            wholesaleLink: 'Toptan Proje Teklifi Al',
+            inStockBadge: 'Stokta Mevcut · Yerli Üretim',
+            addedToast: (name) => `${name} sepete eklendi`,
+            cartTitle: 'Sepetim',
+            freeShipWon: 'Tebrikler! Ücretsiz Kargo kazandınız.',
+            freeShipRem: (rem, thr) => `Ücretsiz kargo için <strong>${rem}</strong> daha ekleyin (${thr} üzeri ücretsiz).`,
+            cartEmpty: 'Sepetiniz şu an boş.',
+            cartEmptySub: 'Fiyatlı ürünlerimizden sepete ekleyebilir veya diğer modeller için teklif isteyebilirsiniz.',
+            subtotalLabel: 'Ara Toplam (KDV Dahil)',
+            shipFeeLabel: 'Kargo Ücreti',
+            freeLabel: 'Ücretsiz',
+            grandTotalLabel: 'Genel Toplam',
+            proceedCheckout: 'Güvenli Ödemeye Geç',
+            checkoutTitle: 'Güvenli Ödeme',
+            stepPill1: '1. Teslimat & Fatura',
+            stepPill2: '2. Ödeme Yöntemi',
+            stepPill3: '3. Sipariş Özeti',
+            coFullname: 'Ad Soyad *',
+            coPhone: 'Telefon *',
+            coEmail: 'E-Posta *',
+            coInvoiceType: 'Fatura Tipi',
+            coIndiv: 'Bireysel Fatura',
+            coCorp: 'Kurumsal (Şirket) Faturası',
+            coCompany: 'Firma Ünvanı',
+            coTax: 'Vergi Dairesi & VKN',
+            coCity: 'İl *',
+            coDistrict: 'İlçe *',
+            coAddress: 'Açık Teslimat Adresi *',
+            coSameBilling: 'Fatura adresim teslimat adresim ile aynıdır.',
+            coTotalPay: 'Ödenecek Tutar:',
+            coNextPayment: 'Ödeme Adımına Geç',
+            coCardTab: (prov) => `Kredi / Banka Kartı (${prov} 3D)`,
+            coEftTab: 'Havale / EFT',
+            coCcName: 'Kart Üzerindeki İsim *',
+            coCcNum: 'Kart Numarası *',
+            coCcExp: 'Son Kullanma Tarihi *',
+            coCcExpHint: 'Format: AA/YY (Örn. 08/29)',
+            coCcCsc: 'Güvenlik Kodu (CVV/CVC) *',
+            coCcCscHint: 'Kart arkasındaki 3 veya 4 hane',
+            coInstallment: 'Taksit Seçeneği',
+            coSingleShot: (tot) => `Tek Çekim — ${tot}`,
+            coInstFmt: (n, per) => `${n} Taksit — ${n} x ${per}`,
+            coPosHint: (prov, connected) => `${prov} sanal POS entegrasyonu (${connected ? 'Canlı Backend Bağlı' : 'Demo / Sanal POS Onay Modu'}). Kart bilgileriniz 256-bit SSL ile korunur.`,
+            coEftTitle: 'Banka Havalesi / EFT Bilgileri',
+            coEftDesc: 'Alıcı Ünvanı: <strong>MMZARA METAL</strong><br>Açıklama: Sipariş numaranızı ödeme açıklamasına yazınız.',
+            coLegal1: 'Ön Bilgilendirme Formu',
+            coLegal1Tail: "'nu okudum ve onaylıyorum.",
+            coLegal2a: 'Mesafeli Satış Sözleşmesi',
+            coLegal2b: 'İptal/İade Koşulları',
+            coLegal2Tail: "'nı kabul ediyorum.",
+            coLegal3: 'KVKK Aydınlatma Metni',
+            coLegal3Tail: ' kapsamında kişisel verilerimin işlenmesini onaylıyorum.',
+            coBack: 'Geri Dön',
+            coConfirmOrder: (tot) => `Siparişi Onayla (${tot})`,
+            coDoneTitle: 'Siparişiniz Alındı!',
+            coDoneSub: (id, email) => `Sipariş Numaranız: <strong>${id}</strong><br>Sipariş detaylarınız <strong>${email}</strong> adresine ve Yönetim Paneline kaydedildi.`,
+            coDoneMethod: 'Ödeme Yöntemi:',
+            coDoneAddr: 'Teslimat:',
+            coDoneTotal: 'Toplam Tutar:',
+            coBackStore: 'Mağazaya Dön',
+            chipCat: 'Kategori',
+            chipMat: 'Hammadde',
+            chipRos: 'Rozet',
+            chipSearch: 'Arama',
+            chipPrice: 'Fiyat',
+            chipPriced: 'Sadece Fiyatlı',
+            quoteMailSubject: (name, sku) => `Teklif Talebi: ${name} (${sku})`,
+            quoteMailBody: (pName, sku, variant, qty) => `Merhaba MMZARA Metal,\n\nAşağıdaki ürün için fiyat teklifi talep ediyorum:\n\nÜrün: ${pName}\nStok Kodu (SKU): ${sku}\nSeçenekler: ${variant}\nTalep Edilen Adet: ${qty}\n\nİyi çalışmalar.`,
+        },
+        en: {
+            searchPlaceholder: 'Search model name, code (e.g. TR101, 100, 2007) or spec...',
+            sortFeatured: 'Featured',
+            sortPriceAsc: 'Price: Low to High',
+            sortPriceDesc: 'Price: High to Low',
+            sortNameAsc: 'Name: A - Z',
+            productsListed: (n) => `Showing ${n} products`,
+            allMaterials: (n) => `All Raw Materials (${n})`,
+            allMaterialsShort: 'All Raw Materials',
+            rosetteAll: 'All',
+            rosetteKare: 'Square Rosette',
+            rosetteYuvarlak: 'Round Rosette',
+            priceMinPlaceholder: 'Min ₺',
+            priceMaxPlaceholder: 'Max ₺',
+            filtersBtn: 'Filters',
+            noResultsTitle: 'No matching products found',
+            noResultsDesc: 'Try adjusting your filters or search keyword.',
+            showAllBtn: 'Show All Products',
+            vatIncluded: 'VAT Included',
+            quoteLabel: 'Request Quote',
+            quoteBanner: 'Priced Upon Quote',
+            quoteNote: 'Your selected configuration is attached directly to the email',
+            btnSelectAdd: 'Select Options & Add to Cart',
+            btnSelect3Add: '3-Step Configure & Add to Cart',
+            btnSelectQuote: 'Select Options & Get Quote',
+            btnSelect3Quote: '3-Step Configure & Get Quote',
+            outOfStock: 'Out of Stock',
+            moreColors: (n) => `+${n} colors (incl. Matte Black & Painted Inox)`,
+            loadMore: (add, rem) => `Load More (+${add} / ${rem} left)`,
+            showingAll: (n) => `Showing all ${n} products`,
+            step1Mount: 'Plate or Rosette?',
+            mountAyna: 'Long Plate',
+            mountRozet: (isKare) => `Rosette (${isKare ? 'Square' : 'Round'})`,
+            step2Color: 'Finish Color (12 Colors)',
+            step3Lock: 'Lock Type (Room / Yale / WC)',
+            stepOptModel: 'Size / Model Option',
+            stepOptFinish: 'Finish / Color Option',
+            lockOda: 'Room (Key)',
+            lockYale: 'Yale (Cylinder)',
+            lockWc: 'WC (Bathroom)',
+            included: 'Included',
+            skuLabel: 'SKU Code',
+            materialLabel: 'Raw Material',
+            dimsLabel: 'Dimensions / Type',
+            shippingLabel: 'Shipping',
+            shippingTime: 'Dispatches in 1–3 Business Days',
+            perPieceVat: (p) => `(${p} / pc · VAT Incl.)`,
+            addToCartBtn: 'Add to Cart',
+            emailQuoteBtn: 'Request Quote via Email (info@mmzara.com)',
+            formQuoteLink: 'Send via Contact Form',
+            wholesaleLink: 'Wholesale Project Inquiry',
+            inStockBadge: 'In Stock · Direct Manufacturer',
+            addedToast: (name) => `${name} added to cart`,
+            cartTitle: 'Shopping Cart',
+            freeShipWon: 'Congratulations! You unlocked Free Shipping.',
+            freeShipRem: (rem, thr) => `Add <strong>${rem}</strong> more for free shipping (over ${thr}).`,
+            cartEmpty: 'Your cart is currently empty.',
+            cartEmptySub: 'Add priced items to your cart or request an email quote for any catalog model.',
+            subtotalLabel: 'Subtotal (VAT Incl.)',
+            shipFeeLabel: 'Shipping',
+            freeLabel: 'Free',
+            grandTotalLabel: 'Total',
+            proceedCheckout: 'Proceed to Secure Checkout',
+            checkoutTitle: 'Secure Checkout',
+            stepPill1: '1. Delivery & Billing',
+            stepPill2: '2. Payment Method',
+            stepPill3: '3. Order Summary',
+            coFullname: 'Full Name *',
+            coPhone: 'Phone *',
+            coEmail: 'Email *',
+            coInvoiceType: 'Invoice Type',
+            coIndiv: 'Individual',
+            coCorp: 'Corporate',
+            coCompany: 'Company Name',
+            coTax: 'Tax Office & Tax ID',
+            coCity: 'City *',
+            coDistrict: 'District *',
+            coAddress: 'Street Address *',
+            coSameBilling: 'Billing address is the same as delivery address.',
+            coTotalPay: 'Total Payable:',
+            coNextPayment: 'Proceed to Payment',
+            coCardTab: (prov) => `Credit / Debit Card (${prov} 3D)`,
+            coEftTab: 'Bank Transfer / EFT',
+            coCcName: 'Name on Card *',
+            coCcNum: 'Card Number *',
+            coCcExp: 'Expiry Date *',
+            coCcExpHint: 'Format: MM/YY (e.g. 08/29)',
+            coCcCsc: 'Security Code (CVV/CVC) *',
+            coCcCscHint: '3 or 4 digits on the back of your card',
+            coInstallment: 'Installment Plan',
+            coSingleShot: (tot) => `Single Payment — ${tot}`,
+            coInstFmt: (n, per) => `${n} Installments — ${n} x ${per}`,
+            coPosHint: (prov, connected) => `${prov} virtual POS (${connected ? 'Live Backend Connected' : 'Demo / POS Review Mode'}). Card details are encrypted with 256-bit SSL.`,
+            coEftTitle: 'Bank Transfer / EFT Details',
+            coEftDesc: 'Account Holder: <strong>MMZARA METAL</strong><br>Reference: Include your order ID in the transfer description.',
+            coLegal1: 'Preliminary Information Form',
+            coLegal1Tail: ' — I have read and accept.',
+            coLegal2a: 'Distance Sales Agreement',
+            coLegal2b: 'Return & Refund Policy',
+            coLegal2Tail: ' — I accept.',
+            coLegal3: 'KVKK Privacy Policy',
+            coLegal3Tail: ' — I consent to data processing for order fulfillment.',
+            coBack: 'Back',
+            coConfirmOrder: (tot) => `Confirm Order (${tot})`,
+            coDoneTitle: 'Order Confirmed!',
+            coDoneSub: (id, email) => `Order Number: <strong>${id}</strong><br>Your order details have been saved for <strong>${email}</strong>.`,
+            coDoneMethod: 'Payment Method:',
+            coDoneAddr: 'Delivery:',
+            coDoneTotal: 'Total Amount:',
+            coBackStore: 'Return to Store',
+            chipCat: 'Category',
+            chipMat: 'Material',
+            chipRos: 'Rosette',
+            chipSearch: 'Search',
+            chipPrice: 'Price',
+            chipPriced: 'Online Priced Only',
+            quoteMailSubject: (name, sku) => `Quote Request: ${name} (${sku})`,
+            quoteMailBody: (pName, sku, variant, qty) => `Hello MMZARA Metal,\n\nI would like to request a quote for the following item:\n\nProduct: ${pName}\nSKU: ${sku}\nConfiguration: ${variant}\nQuantity: ${qty}\n\nThank you.`,
+        },
+        ar: {
+            searchPlaceholder: 'ابحث باسم الموديل أو الرمز (مثل TR101, 100)...',
+            sortFeatured: 'الترتيب الموصى به',
+            sortPriceAsc: 'السعر: من الأقل إلى الأعلى',
+            sortPriceDesc: 'السعر: من الأعلى إلى الأقل',
+            sortNameAsc: 'الاسم: أ - ي',
+            productsListed: (n) => `عرض ${n} منتجاً`,
+            allMaterials: (n) => `جميع المواد الخام (${n})`,
+            allMaterialsShort: 'جميع المواد الخام',
+            rosetteAll: 'الكل',
+            rosetteKare: 'روزيت مربع',
+            rosetteYuvarlak: 'روزيت دائري',
+            priceMinPlaceholder: 'الحد الأدنى ₺',
+            priceMaxPlaceholder: 'الحد الأقصى ₺',
+            filtersBtn: 'تصفية',
+            noResultsTitle: 'لم يتم العثور على منتجات مطابقة',
+            noResultsDesc: 'جرّب تغيير عوامل التصفية أو كلمة البحث.',
+            showAllBtn: 'عرض جميع المنتجات',
+            vatIncluded: 'شامل الضريبة',
+            quoteLabel: 'اطلب عرض سعر',
+            quoteBanner: 'يتم التسعير بناءً على عرض السعر',
+            quoteNote: 'تُرفق الخيارات المحددة تلقائياً في البريد الإلكتروني',
+            btnSelectAdd: 'اختر المواصفات وأضف للسلة',
+            btnSelect3Add: 'اختر (3 خطوات) وأضف للسلة',
+            btnSelectQuote: 'اختر المواصفات واطلب عرض سعر',
+            btnSelect3Quote: 'اختر (3 خطوات) واطلب عرض سعر',
+            outOfStock: 'غير متوفر',
+            moreColors: (n) => `+${n} ألوان (تشمل الأسود المطفي والإينوكس المطلي)`,
+            loadMore: (add, rem) => `عرض المزيد (+${add} / متبقي ${rem})`,
+            showingAll: (n) => `عرض جميع المنتجات (${n})`,
+            step1Mount: 'لوحة أم روزيت؟',
+            mountAyna: 'مع لوحة (Aynalı)',
+            mountRozet: (isKare) => `روزيت (${isKare ? 'مربع' : 'دائري'})`,
+            step2Color: 'اختيار اللون (12 لوناً)',
+            step3Lock: 'نوع القفل (غرفة / ييل / حمام)',
+            stepOptModel: 'المقاس / الموديل',
+            stepOptFinish: 'الطلاء / اللون',
+            lockOda: 'غرفة (مفتاح)',
+            lockYale: 'ييل (أسطوانة)',
+            lockWc: 'حمام (WC)',
+            included: 'مشمول',
+            skuLabel: 'رمز المنتج (SKU)',
+            materialLabel: 'المادة الخام',
+            dimsLabel: 'المقاس / النوع',
+            shippingLabel: 'الشحن',
+            shippingTime: 'الشحن خلال 1–3 أيام عمل',
+            perPieceVat: (p) => `(${p} / قطعة · شامل الضريبة)`,
+            addToCartBtn: 'أضف إلى السلة',
+            emailQuoteBtn: 'طلب عرض سعر عبر البريد (info@mmzara.com)',
+            formQuoteLink: 'إرسال عبر نموذج التواصل',
+            wholesaleLink: 'طلب عرض سعر للمشاريع',
+            inStockBadge: 'متوفر في المخزون · إنتاج محلي',
+            addedToast: (name) => `تمت إضافة ${name} إلى السلة`,
+            cartTitle: 'سلة التسوق',
+            freeShipWon: 'تهانينا! لقد حصلت على شحن مجاني.',
+            freeShipRem: (rem, thr) => `أضف <strong>${rem}</strong> للحصول على شحن مجاني (فوق ${thr}).`,
+            cartEmpty: 'سلة التسوق فارغة حالياً.',
+            cartEmptySub: 'يمكنك إضافة المنتجات المسعرة إلى السلة أو طلب عرض سعر لأي موديل.',
+            subtotalLabel: 'المجموع الفرعي (شامل الضريبة)',
+            shipFeeLabel: 'رسوم الشحن',
+            freeLabel: 'مجاني',
+            grandTotalLabel: 'الإجمالي الكلي',
+            proceedCheckout: 'المتابعة للدفع الآمن',
+            checkoutTitle: 'الدفع الآمن',
+            stepPill1: '1. التوصيل والفاتورة',
+            stepPill2: '2. طريقة الدفع',
+            stepPill3: '3. تأكيد الطلب',
+            coFullname: 'الاسم الكامل *',
+            coPhone: 'رقم الهاتف *',
+            coEmail: 'البريد الإلكتروني *',
+            coInvoiceType: 'نوع الفاتورة',
+            coIndiv: 'فاتورة فردية',
+            coCorp: 'فاتورة شركة',
+            coCompany: 'اسم الشركة',
+            coTax: 'الدائرة الضريبية والرقم الضريبي',
+            coCity: 'المدينة *',
+            coDistrict: 'المنطقة *',
+            coAddress: 'العنوان التفصيلي *',
+            coSameBilling: 'عنوان الفاتورة مطابق لعنوان التوصيل.',
+            coTotalPay: 'المبلغ المطلوب:',
+            coNextPayment: 'الانتقال للدفع',
+            coCardTab: (prov) => `بطاقة ائتمان / خصم (${prov} 3D)`,
+            coEftTab: 'تحويل بنكي / EFT',
+            coCcName: 'الاسم على البطاقة *',
+            coCcNum: 'رقم البطاقة *',
+            coCcExp: 'تاريخ الانتهاء *',
+            coCcExpHint: 'الصيغة: MM/YY (مثال: 08/29)',
+            coCcCsc: 'رمز الأمان (CVV/CVC) *',
+            coCcCscHint: '3 أو 4 أرقام خلف البطاقة',
+            coInstallment: 'خيار التقسيط',
+            coSingleShot: (tot) => `دفعة واحدة — ${tot}`,
+            coInstFmt: (n, per) => `${n} أقساط — ${n} x ${per}`,
+            coPosHint: (prov, connected) => `بوابة ${prov} (${connected ? 'متصلة' : 'وضع المعاينة'}). بيانات البطاقة محمية بتشفير 256-bit SSL.`,
+            coEftTitle: 'بيانات التحويل البنكي',
+            coEftDesc: 'اسم المستفيد: <strong>MMZARA METAL</strong><br>يرجى كتابة رقم الطلب في ملاحظات التحويل.',
+            coLegal1: 'نموذج المعلومات المسبقة',
+            coLegal1Tail: ' — قرأت وأوافق.',
+            coLegal2a: 'اتفاقية البيع عن بعد',
+            coLegal2b: 'سياسة الإلغاء والإرجاع',
+            coLegal2Tail: ' — أوافق عليها.',
+            coLegal3: 'سياسة الخصوصية (KVKK)',
+            coLegal3Tail: ' — أوافق على معالجة البيانات لإتمام الطلب.',
+            coBack: 'رجوع',
+            coConfirmOrder: (tot) => `تأكيد الطلب (${tot})`,
+            coDoneTitle: 'تم استلام طلبك بنجاح!',
+            coDoneSub: (id, email) => `رقم الطلب: <strong>${id}</strong><br>تم تسجيل تفاصيل طلبك لبريد <strong>${email}</strong>.`,
+            coDoneMethod: 'طريقة الدفع:',
+            coDoneAddr: 'التوصيل:',
+            coDoneTotal: 'الإجمالي:',
+            coBackStore: 'العودة للمتجر',
+            chipCat: 'الفئة',
+            chipMat: 'المادة',
+            chipRos: 'الروزيت',
+            chipSearch: 'بحث',
+            chipPrice: 'السعر',
+            chipPriced: 'المسعرة فقط',
+            quoteMailSubject: (name, sku) => `طلب عرض سعر: ${name} (${sku})`,
+            quoteMailBody: (pName, sku, variant, qty) => `مرحباً MMZARA Metal،\n\nأود طلب عرض سعر للمنتج التالي:\n\nالمنتج: ${pName}\nالرمز (SKU): ${sku}\nالمواصفات: ${variant}\nالكمية: ${qty}\n\nشكراً لكم.`,
+        },
+    };
+
+    const CATEGORY_META = {
+        all: { tr: 'Tüm Ürünler', en: 'All Products', ar: 'جميع المنتجات' },
+        handles: { tr: 'Kapı Kolları', en: 'Door Handles', ar: 'مقابض الأبواب' },
+        'handles-ayna': { tr: 'Aynalı Kapı Kolu', en: 'Long Plate Handles', ar: 'مقابض بلوحة' },
+        'handles-rozet': { tr: 'Rozetli Kapı Kolu', en: 'Rosette Handles', ar: 'مقابض روزيت' },
+        hinges: { tr: 'Menteşeler', en: 'Hinges', ar: 'المفصلات' },
+        locks: { tr: 'Kilit & Barel', en: 'Locks & Barrels', ar: 'الأقفال' },
+        knobs: { tr: 'Mobilya Kulpları', en: 'Furniture Handles', ar: 'مقابض الأثاث' },
+        chemicals: { tr: 'Boya & Kimyasallar', en: 'Paints & Chemicals', ar: 'الدهانات والكيماويات' },
+    };
+
+    const MATERIAL_META = {
+        Alüminyum: { tr: 'Alüminyum', en: 'Aluminum', ar: 'ألومنيوم' },
+        Zamak: { tr: 'Zamak', en: 'Zamak', ar: 'زاماك' },
+        'Zamak & Alüminyum': { tr: 'Zamak & Alüminyum', en: 'Zamak & Aluminum', ar: 'زاماك وألومنيوم' },
+        'Paslanmaz Çelik': { tr: 'Paslanmaz Çelik', en: 'Stainless Steel', ar: 'فولاذ مقاوم للصدأ' },
+        'Çelik / Sac': { tr: 'Çelik / Sac', en: 'Steel / Sheet', ar: 'فولاذ وصفائح' },
+        Pirinç: { tr: 'Pirinç', en: 'Brass', ar: 'نحاس' },
+        'Kimyasal / Boya': { tr: 'Kimyasal / Boya', en: 'Chemicals & Paint', ar: 'كيماويات ودهانات' },
+    };
+
+    const state = {
+        catalog: null,
+        products: [],
+        colors: [],
+        materials: [],
+        filters: {
+            category: 'all',
+            material: 'all',
+            rosette: 'all',
+            pricedOnly: false,
+            search: '',
+            minPrice: '',
+            maxPrice: '',
+            sort: 'featured',
+        },
+        pageSize: 24,
+        visibleCount: 24,
+        cart: [],
+        activeProduct: null,
+        modalSel: {
+            mountType: 'ayna',
+            colorCode: 'C1',
+            lockType: 'oda',
+            option: '',
+            finish: '',
+            qty: 1,
+        },
+        checkoutStep: 1,
+        checkoutData: {
+            fullname: '',
+            email: '',
+            phone: '',
+            city: '',
+            district: '',
+            address: '',
+            invoiceType: 'bireysel',
+            tcOrTax: '',
+            companyName: '',
+            taxOffice: '',
+            sameBilling: true,
+            paymentTab: 'card',
+            installment: 1,
+        },
+        lang: localStorage.getItem('mmzara_lang') || document.documentElement.lang || 'tr',
+    };
+
+    function t() {
+        return I18N[state.lang] || I18N.tr;
+    }
+
+    function trMat(m) {
+        return MATERIAL_META[m]?.[state.lang] || m;
+    }
+
+    function trProductName(p) {
+        if (state.lang === 'en' && p.nameEn) return p.nameEn;
+        if (state.lang === 'ar' && p.nameAr) return p.nameAr;
+        return p.name;
+    }
+
+    function trColorName(c) {
+        if (state.lang === 'en' && c.nameEn) return c.nameEn;
+        if (state.lang === 'ar' && c.nameAr) return c.nameAr;
+        return c.name;
+    }
+
+    function esc(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatTRY(num) {
+        return new Intl.NumberFormat('tr-TR', {
+            style: 'currency',
+            currency: 'TRY',
+            minimumFractionDigits: 2,
+        }).format(Number(num) || 0);
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('ecom-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function getPaymentConfig() {
+        try {
+            const raw = localStorage.getItem(LS_PAYMENT_KEY);
+            return raw ? JSON.parse(raw) : { provider: 'paytr', mode: 'test', endpointUrl: '' };
+        } catch {
+            return { provider: 'paytr', mode: 'test', endpointUrl: '' };
+        }
+    }
+
+    function loadCart() {
+        try {
+            const raw = localStorage.getItem(LS_CART_KEY);
+            state.cart = raw ? JSON.parse(raw) : [];
+        } catch {
+            state.cart = [];
+        }
+        updateCartBadge();
+    }
+
+    function saveCart() {
+        localStorage.setItem(LS_CART_KEY, JSON.stringify(state.cart));
+        updateCartBadge();
+    }
+
+    function updateCartBadge() {
+        const badge = document.getElementById('cart-badge');
+        if (!badge) return;
+        const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
+        badge.textContent = String(count);
+    }
+
+    function setupDialogFallback() {
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const outside = (e, dialog) => {
+                const r = dialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+                let pressedOutside = false;
+                dialog.addEventListener('pointerdown', (e) => {
+                    pressedOutside = outside(e, dialog);
+                });
+                dialog.addEventListener('pointerup', (e) => {
+                    if (pressedOutside && outside(e, dialog)) dialog.close();
+                });
+            }
+        }
+    }
+
+    async function loadCatalog() {
+        const res = await fetch('data/products.json', { cache: 'no-store' });
+        const base = await res.json();
+        let data = base;
+
+        try {
+            const overrideRaw = localStorage.getItem(LS_OVERRIDE_KEY);
+            if (overrideRaw) {
+                const override = JSON.parse(overrideRaw);
+                if (override && Array.isArray(override.products)) {
+                    data = { ...base, ...override };
+                }
+            }
+        } catch (err) {
+            console.warn('Override parse failed:', err);
+        }
+
+        state.catalog = data;
+        state.products = data.products || [];
+        state.colors = data.colors || [];
+        state.materials = data.materials || [
+            'Alüminyum',
+            'Zamak',
+            'Zamak & Alüminyum',
+            'Paslanmaz Çelik',
+            'Çelik / Sac',
+            'Pirinç',
+            'Kimyasal / Boya',
+        ];
+        window.MMZARA_PAYMENT_CONFIG = getPaymentConfig();
+    }
+
+    function applyUrlFilters() {
+        const params = new URLSearchParams(window.location.search);
+        const cat = params.get('cat');
+        const mat = params.get('mat');
+        const q = params.get('q');
+        if (cat && CATEGORY_META[cat]) state.filters.category = cat;
+        if (mat && state.materials.includes(mat)) state.filters.material = mat;
+        if (q) {
+            state.filters.search = q;
+            const sInp = document.getElementById('catalog-search');
+            if (sInp) sInp.value = q;
+        }
+    }
+
+    function syncStaticStoreLabels() {
+        const tr = t();
+        const searchEl = document.getElementById('catalog-search');
+        if (searchEl) searchEl.placeholder = tr.searchPlaceholder;
+
+        const sortEl = document.getElementById('catalog-sort');
+        if (sortEl) {
+            const cur = state.filters.sort;
+            sortEl.innerHTML = `
+                <option value="featured" ${cur === 'featured' ? 'selected' : ''}>${esc(tr.sortFeatured)}</option>
+                <option value="price-asc" ${cur === 'price-asc' ? 'selected' : ''}>${esc(tr.sortPriceAsc)}</option>
+                <option value="price-desc" ${cur === 'price-desc' ? 'selected' : ''}>${esc(tr.sortPriceDesc)}</option>
+                <option value="name-asc" ${cur === 'name-asc' ? 'selected' : ''}>${esc(tr.sortNameAsc)}</option>
+            `;
+        }
+
+        const rosPills = document.getElementById('rosette-pills');
+        if (rosPills) {
+            const r = state.filters.rosette;
+            rosPills.innerHTML = `
+                <button type="button" class="rosette-pill-btn ${r === 'all' ? 'active' : ''}" data-rosette="all">${esc(tr.rosetteAll)}</button>
+                <button type="button" class="rosette-pill-btn ${r === 'kare' ? 'active' : ''}" data-rosette="kare">${esc(tr.rosetteKare)}</button>
+                <button type="button" class="rosette-pill-btn ${r === 'yuvarlak' ? 'active' : ''}" data-rosette="yuvarlak">${esc(tr.rosetteYuvarlak)}</button>
+            `;
+        }
+
+        const pmin = document.getElementById('price-min');
+        const pmax = document.getElementById('price-max');
+        if (pmin) pmin.placeholder = tr.priceMinPlaceholder;
+        if (pmax) pmax.placeholder = tr.priceMaxPlaceholder;
+
+        const cartTitleText = document.getElementById('cart-title-text');
+        if (cartTitleText) cartTitleText.textContent = tr.cartTitle;
+        const coTitleText = document.getElementById('checkout-title-text');
+        if (coTitleText) coTitleText.textContent = tr.checkoutTitle;
+        const p1 = document.getElementById('co-pill-1');
+        const p2 = document.getElementById('co-pill-2');
+        const p3 = document.getElementById('co-pill-3');
+        if (p1) p1.textContent = tr.stepPill1;
+        if (p2) p2.textContent = tr.stepPill2;
+        if (p3) p3.textContent = tr.stepPill3;
+    }
+
+    function matchesCategory(p, cat) {
+        if (cat === 'all') return true;
+        if (cat === 'handles-ayna') return p.category === 'handles' && !!p.imageAyna;
+        if (cat === 'handles-rozet') return p.category === 'handles' && !!p.imageRozet;
+        return p.category === cat;
+    }
+
+    function matchesMaterial(p, mat) {
+        if (mat === 'all') return true;
+        if (mat === 'Zamak & Alüminyum') {
+            return p.material === 'Zamak' || p.material === 'Alüminyum' || p.material === 'Zamak & Alüminyum';
+        }
+        return p.material === mat;
+    }
+
+    function getFilteredProducts() {
+        const { category, material, rosette, pricedOnly, search, minPrice, maxPrice, sort } = state.filters;
+        const q = search.trim().toLocaleLowerCase('tr');
+        const minP = minPrice !== '' ? Number(minPrice) : null;
+        const maxP = maxPrice !== '' ? Number(maxPrice) : null;
+
+        const list = state.products.filter((p) => {
+            if (!matchesCategory(p, category)) return false;
+            if (!matchesMaterial(p, material)) return false;
+            if (rosette !== 'all' && p.rosetteType !== rosette) return false;
+            if (pricedOnly && !p.showPrice) return false;
+
+            const basePrice = Number(p.priceAyna) || 0;
+            if (minP !== null && (!p.showPrice || basePrice < minP)) return false;
+            if (maxP !== null && (!p.showPrice || basePrice > maxP)) return false;
+
+            if (q) {
+                const haystack = `${p.name} ${p.nameEn || ''} ${p.model} ${p.code} ${p.rozetCode || ''} ${p.material} ${p.description || ''}`.toLocaleLowerCase('tr');
+                if (!haystack.includes(q)) return false;
+            }
+            return true;
+        });
+
+        if (sort === 'price-asc') {
+            list.sort((a, b) => {
+                if (!!a.showPrice !== !!b.showPrice) return a.showPrice ? -1 : 1;
+                return (a.priceAyna || 0) - (b.priceAyna || 0);
+            });
+        } else if (sort === 'price-desc') {
+            list.sort((a, b) => {
+                if (!!a.showPrice !== !!b.showPrice) return a.showPrice ? -1 : 1;
+                return (b.priceAyna || 0) - (a.priceAyna || 0);
+            });
+        } else if (sort === 'name-asc') {
+            list.sort((a, b) => String(trProductName(a)).localeCompare(String(trProductName(b)), state.lang));
+        } else {
+            // Default: priced items (e.g. Brawo) first, then featured
+            list.sort((a, b) => {
+                if (!!a.showPrice !== !!b.showPrice) return a.showPrice ? -1 : 1;
+                return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+            });
+        }
+        return list;
+    }
+
+    function renderSidebar() {
+        const catContainer = document.getElementById('sidebar-categories');
+        const matSelect = document.getElementById('material-select');
+        const matList = document.getElementById('sidebar-materials');
+        if (!catContainer || !matSelect || !matList) return;
+
+        const tr = t();
+        const baseForCats = state.products.filter((p) => matchesMaterial(p, state.filters.material));
+        const catKeys = [
+            { id: 'all', isSub: false },
+            { id: 'handles', isSub: false },
+            { id: 'handles-ayna', isSub: true },
+            { id: 'handles-rozet', isSub: true },
+            { id: 'hinges', isSub: false },
+            { id: 'locks', isSub: false },
+            { id: 'knobs', isSub: false },
+            { id: 'chemicals', isSub: false },
+        ];
+
+        catContainer.innerHTML = catKeys
+            .map((item) => {
+                const count = baseForCats.filter((p) => matchesCategory(p, item.id)).length;
+                const label = (CATEGORY_META[item.id] && CATEGORY_META[item.id][state.lang]) || CATEGORY_META[item.id].tr;
+                const active = state.filters.category === item.id ? 'active' : '';
+                const subCls = item.isSub ? 'is-sub' : '';
+                return `<button type="button" class="cat-tree-btn ${subCls} ${active}" data-cat="${item.id}">
+                    <span>${esc(label)}</span>
+                    <span class="cat-count-pill">${count}</span>
+                </button>`;
+            })
+            .join('');
+
+        const baseForMats = state.products.filter((p) => matchesCategory(p, state.filters.category));
+        matSelect.innerHTML =
+            `<option value="all">${esc(tr.allMaterials(baseForMats.length))}</option>` +
+            state.materials
+                .map((m) => {
+                    const cnt = baseForMats.filter((p) => matchesMaterial(p, m)).length;
+                    const sel = state.filters.material === m ? 'selected' : '';
+                    return `<option value="${esc(m)}" ${sel}>${esc(trMat(m))} (${cnt})</option>`;
+                })
+                .join('');
+
+        matList.innerHTML =
+            `<button type="button" class="material-opt-btn ${state.filters.material === 'all' ? 'active' : ''}" data-mat="all">
+                <span>${esc(tr.allMaterialsShort)}</span>
+                <span class="cat-count-pill">${baseForMats.length}</span>
+            </button>` +
+            state.materials
+                .map((m) => {
+                    const cnt = baseForMats.filter((p) => matchesMaterial(p, m)).length;
+                    const active = state.filters.material === m ? 'active' : '';
+                    return `<button type="button" class="material-opt-btn ${active}" data-mat="${esc(m)}">
+                        <span>${esc(trMat(m))}</span>
+                        <span class="cat-count-pill">${cnt}</span>
+                    </button>`;
+                })
+                .join('');
+
+        const pricedChk = document.getElementById('priced-only-checkbox');
+        if (pricedChk) pricedChk.checked = state.filters.pricedOnly;
+
+        const rosetteGroup = document.getElementById('rosette-filter-group');
+        if (rosetteGroup) {
+            const showRosette = state.filters.category === 'all' || state.filters.category.startsWith('handles');
+            rosetteGroup.style.display = showRosette ? 'block' : 'none';
+        }
+    }
+
+    function renderActiveChips() {
+        const container = document.getElementById('active-filter-chips');
+        const mobLbl = document.getElementById('mobile-filter-label');
+        const tr = t();
+        const chips = [];
+
+        if (state.filters.category !== 'all') {
+            const label = CATEGORY_META[state.filters.category]?.[state.lang] || state.filters.category;
+            chips.push({ key: 'category', label: `${tr.chipCat}: ${label}` });
+        }
+        if (state.filters.material !== 'all') {
+            chips.push({ key: 'material', label: `${tr.chipMat}: ${trMat(state.filters.material)}` });
+        }
+        if (state.filters.pricedOnly) {
+            chips.push({ key: 'priced', label: tr.chipPriced });
+        }
+        if (state.filters.rosette !== 'all') {
+            chips.push({ key: 'rosette', label: `${tr.chipRos}: ${state.filters.rosette === 'kare' ? tr.rosetteKare : tr.rosetteYuvarlak}` });
+        }
+        if (state.filters.search.trim()) {
+            chips.push({ key: 'search', label: `${tr.chipSearch}: "${state.filters.search.trim()}"` });
+        }
+        if (state.filters.minPrice || state.filters.maxPrice) {
+            chips.push({ key: 'price', label: `${tr.chipPrice}: ${state.filters.minPrice || 0} - ${state.filters.maxPrice || '∞'} ₺` });
+        }
+
+        if (mobLbl) {
+            mobLbl.textContent = chips.length ? `${tr.filtersBtn} (${chips.length})` : tr.filtersBtn;
+        }
+
+        if (!container) return;
+        container.innerHTML = chips
+            .map(
+                (c) => `<button type="button" class="filter-chip" data-clear="${c.key}">
+                    <span>${esc(c.label)}</span>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>`
+            )
+            .join('');
+    }
+
+    function getCardImage(p) {
+        if (state.filters.category === 'handles-rozet' && p.imageRozet) return p.imageRozet;
+        return p.image || p.imageAyna || 'public/images/product_1.jpg';
+    }
+
+    function renderCatalog() {
+        syncStaticStoreLabels();
+        renderSidebar();
+        renderActiveChips();
+
+        const grid = document.getElementById('ecom-grid');
+        const countEl = document.getElementById('catalog-count');
+        const pagEl = document.getElementById('catalog-pagination');
+        if (!grid || !countEl || !pagEl) return;
+
+        const tr = t();
+        const filtered = getFilteredProducts();
+        const shown = filtered.slice(0, state.visibleCount);
+
+        countEl.textContent = tr.productsListed(filtered.length);
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `<div class="catalog-empty">
+                <i class="fa-solid fa-box-open" style="font-size:2rem;margin-bottom:10px;color:var(--color-primary);"></i>
+                <h3>${esc(tr.noResultsTitle)}</h3>
+                <p style="margin:8px 0 16px;">${esc(tr.noResultsDesc)}</p>
+                <button type="button" class="btn btn-primary" id="empty-reset-btn">${esc(tr.showAllBtn)}</button>
+            </div>`;
+            pagEl.innerHTML = '';
+            return;
+        }
+
+        const previewColors = state.colors.slice(0, 6);
+        grid.innerHTML = shown
+            .map((p) => {
+                const imgSrc = getCardImage(p);
+                const dispPrice = state.filters.category === 'handles-rozet' && p.priceRozet ? p.priceRozet : p.priceAyna;
+                const displayCode = state.filters.category === 'handles-rozet' && p.rozetCode ? p.rozetCode : p.code;
+                const isPriced = !!p.showPrice;
+                const swatchHtml = p.has3Step
+                    ? `<div class="ecom-swatch-strip">
+                        ${previewColors.map((c) => `<span class="mini-swatch-dot" style="background:${esc(c.swatch)};"></span>`).join('')}
+                        <span class="swatch-more-label">${esc(tr.moreColors(Math.max(0, state.colors.length - previewColors.length)))}</span>
+                      </div>`
+                    : `<div class="ecom-swatch-strip"><span class="swatch-more-label">${esc((p.options || []).slice(0, 3).join(' · '))}</span></div>`;
+
+                const priceHtml = isPriced
+                    ? `<div class="ecom-price-row">
+                        <span class="ecom-price">${formatTRY(dispPrice)}</span>
+                        <span class="ecom-vat-note">${esc(tr.vatIncluded)}</span>
+                      </div>`
+                    : `<div class="ecom-price-row">
+                        <span class="ecom-quote-tag"><i class="fa-regular fa-envelope" aria-hidden="true"></i> ${esc(tr.quoteLabel)}</span>
+                      </div>`;
+
+                const btnText = isPriced
+                    ? (p.has3Step ? tr.btnSelect3Add : tr.btnSelectAdd)
+                    : (p.has3Step ? tr.btnSelect3Quote : tr.btnSelectQuote);
+
+                return `<article class="ecom-card ${isPriced ? 'is-priced' : ''}" data-pid="${esc(p.id)}">
+                    <div class="ecom-card-media" data-open-pid="${esc(p.id)}">
+                        <img src="${esc(imgSrc)}" alt="${esc(trProductName(p))}" loading="lazy">
+                        <span class="ecom-badge-mat">${esc(trMat(p.material))}</span>
+                        <span class="ecom-badge-code">${esc(displayCode)}</span>
+                    </div>
+                    <div class="ecom-card-body">
+                        <h3 class="ecom-card-title" data-open-pid="${esc(p.id)}">${esc(trProductName(p))}</h3>
+                        <p class="ecom-card-sub">${esc(p.description || '')}</p>
+                        ${swatchHtml}
+                        <div class="ecom-card-footer">
+                            ${priceHtml}
+                            <button type="button" class="ecom-select-btn ${isPriced ? 'btn-gold-card' : ''}" data-open-pid="${esc(p.id)}" ${p.inStock === false ? 'disabled' : ''}>
+                                <i class="fa-solid ${isPriced ? 'fa-cart-plus' : 'fa-sliders'}" aria-hidden="true"></i>
+                                <span>${p.inStock === false ? esc(tr.outOfStock) : esc(btnText)}</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            })
+            .join('');
+
+        if (filtered.length > state.visibleCount) {
+            const remaining = filtered.length - state.visibleCount;
+            pagEl.innerHTML = `<button type="button" class="btn btn-primary" id="load-more-btn">
+                ${esc(tr.loadMore(Math.min(state.pageSize, remaining), remaining))}
+            </button>`;
+        } else if (filtered.length > state.pageSize) {
+            pagEl.innerHTML = `<span class="catalog-count">${esc(tr.showingAll(filtered.length))}</span>`;
+        } else {
+            pagEl.innerHTML = '';
+        }
+    }
+
+    // =========================================================================
+    // 3-Step Product Configurator Modal (Supports Online Priced + Email Quote)
+    // =========================================================================
+    function getLockTypes() {
+        const tr = t();
+        return [
+            { id: 'oda', label: tr.lockOda, suffix: '1', extra: 0 },
+            { id: 'yale', label: tr.lockYale, suffix: '2', extra: 0 },
+            { id: 'wc', label: tr.lockWc, suffix: '3', extra: null },
+        ];
+    }
+
+    function computeHandleSku(p, mountType, colorCode, lockType) {
+        const baseCode = mountType === 'rozet' && p.rozetCode ? p.rozetCode : p.code;
+        const lockObj = getLockTypes().find((l) => l.id === lockType) || getLockTypes()[0];
+        if (/^(TR|TKR|TYR|MN|TKM)\d+1$/.test(baseCode)) {
+            return `${baseCode.slice(0, -1) + lockObj.suffix}-${colorCode}`;
+        }
+        return `${baseCode}-${colorCode}-${lockType.toUpperCase()}`;
+    }
+
+    function computeModalUnitPrice(p) {
+        if (p.has3Step) {
+            const base = state.modalSel.mountType === 'rozet' && p.priceRozet ? Number(p.priceRozet) : Number(p.priceAyna);
+            const wcAdd = state.modalSel.lockType === 'wc' ? Number(p.wcExtra ?? 30) : 0;
+            return base + wcAdd;
+        }
+        return Number(p.priceAyna) || 0;
+    }
+
+    function getCurrentSelectionSummary(p) {
+        const tr = t();
+        let sku = p.code;
+        let imgSrc = p.image;
+        let variantText = '';
+        let dims = p.dimensionsAyna || trMat(p.material);
+
+        if (p.has3Step) {
+            const mountLabel = state.modalSel.mountType === 'rozet'
+                ? tr.mountRozet(p.rosetteType === 'kare')
+                : tr.mountAyna;
+            const col = state.colors.find((c) => c.code === state.modalSel.colorCode) || state.colors[0];
+            const lockObj = getLockTypes().find((l) => l.id === state.modalSel.lockType) || getLockTypes()[0];
+            sku = computeHandleSku(p, state.modalSel.mountType, state.modalSel.colorCode, state.modalSel.lockType);
+            imgSrc = state.modalSel.mountType === 'rozet' && p.imageRozet ? p.imageRozet : (p.imageAyna || p.image);
+            dims = state.modalSel.mountType === 'rozet' ? (p.dimensionsRozet || tr.mountRozet(p.rosetteType === 'kare')) : (p.dimensionsAyna || tr.mountAyna);
+            variantText = `${mountLabel} · ${col.code} ${trColorName(col)} · ${lockObj.label}`;
+        } else {
+            const parts = [state.modalSel.option, state.modalSel.finish].filter(Boolean);
+            variantText = parts.join(' · ') || trMat(p.material);
+            sku = `${p.code}${state.modalSel.option ? '-' + state.modalSel.option.replace(/\s+/g, '') : ''}`;
+        }
+        return { sku, imgSrc, variantText, dims };
+    }
+
+    function openProductModal(pid) {
+        const p = state.products.find((item) => item.id === pid);
+        if (!p) return;
+        state.activeProduct = p;
+        state.modalSel = {
+            mountType: state.filters.category === 'handles-rozet' && p.imageRozet ? 'rozet' : 'ayna',
+            colorCode: state.colors[0]?.code || 'C1',
+            lockType: 'oda',
+            option: (p.options && p.options[0]) || '',
+            finish: (p.finishOptions && p.finishOptions[0]) || '',
+            qty: 1,
+        };
+        renderProductModal();
+        const dlg = document.getElementById('product-modal');
+        if (dlg && !dlg.open) dlg.showModal();
+    }
+
+    function renderProductModal() {
+        const p = state.activeProduct;
+        const body = document.getElementById('pm-body');
+        const title = document.getElementById('pm-title');
+        if (!p || !body || !title) return;
+
+        const tr = t();
+        const isPriced = !!p.showPrice;
+        const pName = trProductName(p);
+        title.textContent = pName;
+
+        const unitPrice = computeModalUnitPrice(p);
+        const selColor = state.colors.find((c) => c.code === state.modalSel.colorCode) || state.colors[0];
+        const { sku, imgSrc, variantText, dims } = getCurrentSelectionSummary(p);
+        const lockTypes = getLockTypes();
+
+        const stepsHtml = p.has3Step
+            ? `
+            <div class="config-step-block">
+                <div class="config-step-label">
+                    <span class="step-num-badge">1</span>
+                    <span>${esc(tr.step1Mount)}</span>
+                </div>
+                <div class="step-choice-grid">
+                    <button type="button" class="step-choice-btn ${state.modalSel.mountType === 'ayna' ? 'active' : ''}" data-pm-mount="ayna">
+                        <span>${esc(tr.mountAyna)}</span>
+                        ${isPriced ? `<small>${formatTRY(p.priceAyna)}</small>` : ''}
+                    </button>
+                    <button type="button" class="step-choice-btn ${state.modalSel.mountType === 'rozet' ? 'active' : ''}" data-pm-mount="rozet">
+                        <span>${esc(tr.mountRozet(p.rosetteType === 'kare'))}</span>
+                        ${isPriced ? `<small>${formatTRY(p.priceRozet || p.priceAyna)}</small>` : ''}
+                    </button>
+                </div>
+            </div>
+
+            <div class="config-step-block">
+                <div class="config-step-label">
+                    <span class="step-num-badge">2</span>
+                    <span>${esc(tr.step2Color)}: <strong>${esc(selColor?.code)} ${esc(trColorName(selColor))}</strong></span>
+                </div>
+                <div class="color-swatch-grid">
+                    ${state.colors
+                        .map(
+                            (c) => `<button type="button" class="color-swatch-btn ${state.modalSel.colorCode === c.code ? 'active' : ''}" data-pm-color="${esc(c.code)}">
+                                <span class="color-chip-circle" style="background:${esc(c.swatch)};"></span>
+                                <span class="color-chip-text">${esc(c.code)} ${esc(trColorName(c))}</span>
+                            </button>`
+                        )
+                        .join('')}
+                </div>
+            </div>
+
+            <div class="config-step-block">
+                <div class="config-step-label">
+                    <span class="step-num-badge">3</span>
+                    <span>${esc(tr.step3Lock)}</span>
+                </div>
+                <div class="step-choice-grid">
+                    ${lockTypes
+                        .map((l) => {
+                            const extraLabel = l.id === 'wc' ? `+${formatTRY(p.wcExtra ?? 30)}` : tr.included;
+                            return `<button type="button" class="step-choice-btn ${state.modalSel.lockType === l.id ? 'active' : ''}" data-pm-lock="${l.id}">
+                                <span>${esc(l.label)}</span>
+                                ${isPriced ? `<small>${esc(extraLabel)}</small>` : ''}
+                            </button>`;
+                        })
+                        .join('')}
+                </div>
+            </div>`
+            : `
+            ${
+                p.options && p.options.length
+                    ? `<div class="config-step-block">
+                        <div class="config-step-label">
+                            <span class="step-num-badge">1</span>
+                            <span>${esc(tr.stepOptModel)}</span>
+                        </div>
+                        <div class="step-choice-grid">
+                            ${p.options
+                                .map(
+                                    (opt) => `<button type="button" class="step-choice-btn ${state.modalSel.option === opt ? 'active' : ''}" data-pm-opt="${esc(opt)}">
+                                        <span>${esc(opt)}</span>
+                                    </button>`
+                                )
+                                .join('')}
+                        </div>
+                      </div>`
+                    : ''
+            }
+            ${
+                p.finishOptions && p.finishOptions.length
+                    ? `<div class="config-step-block">
+                        <div class="config-step-label">
+                            <span class="step-num-badge">2</span>
+                            <span>${esc(tr.stepOptFinish)}</span>
+                        </div>
+                        <div class="step-choice-grid">
+                            ${p.finishOptions
+                                .map(
+                                    (fin) => `<button type="button" class="step-choice-btn ${state.modalSel.finish === fin ? 'active' : ''}" data-pm-fin="${esc(fin)}">
+                                        <span>${esc(fin)}</span>
+                                    </button>`
+                                )
+                                .join('')}
+                        </div>
+                      </div>`
+                    : ''
+            }`;
+
+        const mailSubj = encodeURIComponent(tr.quoteMailSubject(pName, sku));
+        const mailBody = encodeURIComponent(tr.quoteMailBody(pName, sku, variantText, state.modalSel.qty));
+        const mailtoHref = `mailto:info@mmzara.com?subject=${mailSubj}&body=${mailBody}`;
+        const formHref = `index.html?quote=${encodeURIComponent(`${pName} (${sku}) · ${variantText} · Adet: ${state.modalSel.qty}`)}#contact`;
+
+        const priceBannerHtml = isPriced
+            ? `<div class="config-price-banner">
+                <span class="config-price-val">${formatTRY(unitPrice * state.modalSel.qty)}</span>
+                <span class="ecom-vat-note">${esc(tr.perPieceVat(formatTRY(unitPrice)))}</span>
+               </div>`
+            : `<div class="config-price-banner config-quote-banner">
+                <span class="config-price-val" style="font-size:1.3rem;color:var(--color-primary-dark);"><i class="fa-regular fa-envelope"></i> ${esc(tr.quoteBanner)}</span>
+                <span class="ecom-vat-note">${esc(tr.quoteNote)}</span>
+               </div>`;
+
+        const ctaHtml = isPriced
+            ? `<button type="button" class="btn btn-primary" id="pm-add-cart-btn" style="flex:1;">
+                <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> ${esc(tr.addToCartBtn)}
+               </button>`
+            : `<a href="${mailtoHref}" class="btn btn-primary" style="flex:1;text-align:center;">
+                <i class="fa-regular fa-envelope" aria-hidden="true"></i> ${esc(tr.emailQuoteBtn)}
+               </a>`;
+
+        body.innerHTML = `
+            <div class="config-preview-col">
+                <div class="config-img-stage">
+                    <img src="${esc(imgSrc)}" alt="${esc(pName)}">
+                </div>
+                <div class="config-meta-card">
+                    <div class="config-meta-row"><span>${esc(tr.skuLabel)}</span><strong>${esc(sku)}</strong></div>
+                    <div class="config-meta-row"><span>${esc(tr.materialLabel)}</span><strong>${esc(trMat(p.material))}</strong></div>
+                    <div class="config-meta-row"><span>${esc(tr.dimsLabel)}</span><strong>${esc(dims)}</strong></div>
+                    <div class="config-meta-row"><span>${esc(tr.shippingLabel)}</span><strong>${esc(tr.shippingTime)}</strong></div>
+                </div>
+            </div>
+
+            <div class="config-options-col">
+                ${priceBannerHtml}
+                <p style="font-size:0.86rem;color:var(--color-light-muted);">${esc(p.description || '')}</p>
+
+                ${stepsHtml}
+
+                <div class="config-actions-bar">
+                    <div class="qty-stepper" aria-label="Adet">
+                        <button type="button" id="pm-qty-minus" aria-label="Azalt">−</button>
+                        <span id="pm-qty-val">${state.modalSel.qty}</span>
+                        <button type="button" id="pm-qty-plus" aria-label="Artır">+</button>
+                    </div>
+                    ${ctaHtml}
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:var(--color-light-muted);">
+                    <span><i class="fa-solid fa-check" style="color:#16a34a;"></i> ${esc(tr.inStockBadge)}</span>
+                    <a href="${formHref}" id="pm-wholesale-link" style="color:var(--color-primary-dark);font-weight:600;text-decoration:underline;">
+                        ${esc(isPriced ? tr.wholesaleLink : tr.formQuoteLink)}
+                    </a>
+                </div>
+            </div>
+        `;
+    }
+
+    function addConfiguredToCart() {
+        const p = state.activeProduct;
+        if (!p || !p.showPrice) return;
+
+        const { sku, imgSrc, variantText } = getCurrentSelectionSummary(p);
+        const unitPrice = computeModalUnitPrice(p);
+
+        const existing = state.cart.find((c) => c.sku === sku && c.productId === p.id && c.variant === variantText);
+        if (existing) {
+            existing.qty += state.modalSel.qty;
+        } else {
+            state.cart.push({
+                productId: p.id,
+                name: trProductName(p),
+                sku,
+                variant: variantText,
+                unitPrice,
+                qty: state.modalSel.qty,
+                image: imgSrc,
+            });
+        }
+
+        saveCart();
+        document.getElementById('product-modal')?.close();
+        showToast(t().addedToast(trProductName(p)));
+        openCartDrawer();
+    }
+
+    // =========================================================================
+    // Shopping Cart Drawer
+    // =========================================================================
+    function getCartTotals() {
+        const subtotal = state.cart.reduce((s, item) => s + item.unitPrice * item.qty, 0);
+        const threshold = Number(state.catalog?.freeShippingThreshold ?? 2500);
+        const baseShip = Number(state.catalog?.shippingFee ?? 120);
+        const shipping = subtotal === 0 || subtotal >= threshold ? 0 : baseShip;
+        return {
+            subtotal,
+            shipping,
+            total: subtotal + shipping,
+            threshold,
+            remainingForFree: Math.max(0, threshold - subtotal),
+        };
+    }
+
+    function openCartDrawer() {
+        renderCartDrawer();
+        const dlg = document.getElementById('cart-dialog');
+        if (dlg && !dlg.open) dlg.showModal();
+    }
+
+    function renderCartDrawer() {
+        const shipBar = document.getElementById('cart-shipping-bar');
+        const listEl = document.getElementById('cart-items-list');
+        const footerEl = document.getElementById('cart-footer');
+        if (!shipBar || !listEl || !footerEl) return;
+
+        const tr = t();
+        const { subtotal, shipping, total, threshold, remainingForFree } = getCartTotals();
+        const pct = Math.min(100, Math.round((subtotal / Math.max(1, threshold)) * 100));
+
+        shipBar.innerHTML = remainingForFree === 0 && subtotal > 0
+            ? `<span style="color:#15803d;"><i class="fa-solid fa-truck-fast"></i> ${esc(tr.freeShipWon)}</span>
+               <div class="shipping-track"><div class="shipping-fill" style="width:100%;"></div></div>`
+            : `<span>${tr.freeShipRem(`<strong>${formatTRY(remainingForFree)}</strong>`, formatTRY(threshold))}</span>
+               <div class="shipping-track"><div class="shipping-fill" style="width:${pct}%;"></div></div>`;
+
+        if (state.cart.length === 0) {
+            listEl.innerHTML = `<div style="text-align:center;padding:48px 12px;color:var(--color-light-muted);">
+                <i class="fa-solid fa-bag-shopping" style="font-size:2.4rem;margin-bottom:12px;opacity:0.4;"></i>
+                <p>${esc(tr.cartEmpty)}</p>
+                <p style="font-size:0.82rem;margin-top:6px;">${esc(tr.cartEmptySub)}</p>
+            </div>`;
+            footerEl.innerHTML = '';
+            return;
+        }
+
+        listEl.innerHTML = state.cart
+            .map(
+                (item, idx) => `<div class="cart-item-row">
+                    <img class="cart-item-img" src="${esc(item.image)}" alt="${esc(item.name)}">
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${esc(item.name)}</div>
+                        <div class="cart-item-variant">${esc(item.variant)}<br>SKU: ${esc(item.sku)}</div>
+                        <div class="cart-item-bottom">
+                            <div class="cart-mini-qty">
+                                <button type="button" data-cart-dec="${idx}" aria-label="Azalt">−</button>
+                                <span>${item.qty}</span>
+                                <button type="button" data-cart-inc="${idx}" aria-label="Artır">+</button>
+                            </div>
+                            <strong>${formatTRY(item.unitPrice * item.qty)}</strong>
+                            <button type="button" class="cart-remove-btn" data-cart-del="${idx}" aria-label="Kaldır">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>`
+            )
+            .join('');
+
+        footerEl.innerHTML = `
+            <div class="cart-summary-line"><span>${esc(tr.subtotalLabel)}</span><span>${formatTRY(subtotal)}</span></div>
+            <div class="cart-summary-line"><span>${esc(tr.shipFeeLabel)}</span><span>${shipping === 0 ? esc(tr.freeLabel) : formatTRY(shipping)}</span></div>
+            <div class="cart-summary-total"><span>${esc(tr.grandTotalLabel)}</span><span>${formatTRY(total)}</span></div>
+            <button type="button" class="btn btn-primary btn-block" id="cart-checkout-btn">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i> ${esc(tr.proceedCheckout)}
+            </button>
+        `;
+    }
+
+    // =========================================================================
+    // PayTR / iyzico Ready Checkout Modal
+    // =========================================================================
+    function openCheckoutModal() {
+        document.getElementById('cart-dialog')?.close();
+        state.checkoutStep = 1;
+        renderCheckout();
+        const dlg = document.getElementById('checkout-dialog');
+        if (dlg && !dlg.open) dlg.showModal();
+    }
+
+    function renderCheckout() {
+        const stepsBar = document.getElementById('checkout-steps-bar');
+        const body = document.getElementById('checkout-body');
+        if (!stepsBar || !body) return;
+
+        const tr = t();
+        stepsBar.querySelectorAll('.checkout-step-pill').forEach((el) => {
+            el.classList.toggle('active', Number(el.dataset.step) === state.checkoutStep);
+        });
+
+        const { subtotal, shipping, total } = getCartTotals();
+        const payCfg = getPaymentConfig();
+        const providerName = payCfg.provider === 'iyzico' ? 'iyzico' : 'PayTR';
+
+        if (state.checkoutStep === 1) {
+            const d = state.checkoutData;
+            body.innerHTML = `
+                <form id="checkout-step1-form" style="display:flex;flex-direction:column;gap:14px;">
+                    <div class="checkout-grid-2">
+                        <div class="ecom-field">
+                            <label for="co-name">${esc(tr.coFullname)}</label>
+                            <input id="co-name" name="fullname" type="text" autocomplete="name" required value="${esc(d.fullname)}" autofocus>
+                        </div>
+                        <div class="ecom-field">
+                            <label for="co-phone">${esc(tr.coPhone)}</label>
+                            <input id="co-phone" name="phone" type="tel" autocomplete="tel" required value="${esc(d.phone)}" placeholder="05xx xxx xx xx">
+                        </div>
+                    </div>
+
+                    <div class="checkout-grid-2">
+                        <div class="ecom-field">
+                            <label for="co-email">${esc(tr.coEmail)}</label>
+                            <input id="co-email" name="email" type="email" autocomplete="email" required value="${esc(d.email)}" placeholder="name@company.com">
+                        </div>
+                        <div class="ecom-field">
+                            <label for="co-invoice-type">${esc(tr.coInvoiceType)}</label>
+                            <select id="co-invoice-type" name="invoiceType">
+                                <option value="bireysel" ${d.invoiceType === 'bireysel' ? 'selected' : ''}>${esc(tr.coIndiv)}</option>
+                                <option value="kurumsal" ${d.invoiceType === 'kurumsal' ? 'selected' : ''}>${esc(tr.coCorp)}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="checkout-grid-2" id="co-corporate-fields" style="display:${d.invoiceType === 'kurumsal' ? 'grid' : 'none'};">
+                        <div class="ecom-field">
+                            <label for="co-company">${esc(tr.coCompany)}</label>
+                            <input id="co-company" name="companyName" type="text" autocomplete="organization" value="${esc(d.companyName)}">
+                        </div>
+                        <div class="ecom-field">
+                            <label for="co-tax">${esc(tr.coTax)}</label>
+                            <input id="co-tax" name="tcOrTax" type="text" value="${esc(d.tcOrTax)}">
+                        </div>
+                    </div>
+
+                    <div class="checkout-grid-2">
+                        <div class="ecom-field">
+                            <label for="co-city">${esc(tr.coCity)}</label>
+                            <input id="co-city" name="city" type="text" autocomplete="address-level1" required value="${esc(d.city)}">
+                        </div>
+                        <div class="ecom-field">
+                            <label for="co-district">${esc(tr.coDistrict)}</label>
+                            <input id="co-district" name="district" type="text" autocomplete="address-level2" required value="${esc(d.district)}">
+                        </div>
+                    </div>
+
+                    <div class="ecom-field">
+                        <label for="co-address">${esc(tr.coAddress)}</label>
+                        <textarea id="co-address" name="address" rows="3" autocomplete="street-address" required>${esc(d.address)}</textarea>
+                    </div>
+
+                    <label class="legal-check-item">
+                        <input type="checkbox" id="co-same-billing" ${d.sameBilling ? 'checked' : ''}>
+                        <span>${esc(tr.coSameBilling)}</span>
+                    </label>
+
+                    <div class="checkout-sticky-foot">
+                        <div><strong>${esc(tr.coTotalPay)}</strong> ${formatTRY(total)}</div>
+                        <button type="submit" class="btn btn-primary" enterkeyhint="next">
+                            ${esc(tr.coNextPayment)} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </form>
+            `;
+
+            document.getElementById('co-invoice-type')?.addEventListener('change', (e) => {
+                const corp = document.getElementById('co-corporate-fields');
+                if (corp) corp.style.display = e.target.value === 'kurumsal' ? 'grid' : 'none';
+            });
+
+            document.getElementById('checkout-step1-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                state.checkoutData.fullname = String(fd.get('fullname') || '');
+                state.checkoutData.phone = String(fd.get('phone') || '');
+                state.checkoutData.email = String(fd.get('email') || '');
+                state.checkoutData.invoiceType = String(fd.get('invoiceType') || 'bireysel');
+                state.checkoutData.companyName = String(fd.get('companyName') || '');
+                state.checkoutData.tcOrTax = String(fd.get('tcOrTax') || '');
+                state.checkoutData.city = String(fd.get('city') || '');
+                state.checkoutData.district = String(fd.get('district') || '');
+                state.checkoutData.address = String(fd.get('address') || '');
+                state.checkoutData.sameBilling = !!document.getElementById('co-same-billing')?.checked;
+                state.checkoutStep = 2;
+                renderCheckout();
+            });
+            return;
+        }
+
+        if (state.checkoutStep === 2) {
+            const isCard = state.checkoutData.paymentTab === 'card';
+            body.innerHTML = `
+                <form id="checkout-step2-form" style="display:flex;flex-direction:column;gap:16px;">
+                    <div class="payment-tabs">
+                        <button type="button" class="payment-tab-btn ${isCard ? 'active' : ''}" data-paytab="card">
+                            <i class="fa-regular fa-credit-card" aria-hidden="true"></i>
+                            <span>${esc(tr.coCardTab(providerName))}</span>
+                        </button>
+                        <button type="button" class="payment-tab-btn ${!isCard ? 'active' : ''}" data-paytab="eft">
+                            <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+                            <span>${esc(tr.coEftTab)}</span>
+                        </button>
+                    </div>
+
+                    ${
+                        isCard
+                            ? `<div style="display:flex;flex-direction:column;gap:12px;border:1px solid var(--color-border);border-radius:10px;padding:16px;">
+                                <div class="ecom-field">
+                                    <label for="cc-name">${esc(tr.coCcName)}</label>
+                                    <input id="cc-name" name="cc-name" type="text" autocomplete="cc-name" maxlength="60" required placeholder="AD SOYAD" autofocus>
+                                </div>
+                                <div class="ecom-field">
+                                    <label for="cc-number">${esc(tr.coCcNum)}</label>
+                                    <input id="cc-number" name="cc-number" type="text" autocomplete="cc-number" inputmode="numeric" maxlength="19" pattern="[\\d ]{13,19}" required placeholder="0000 0000 0000 0000">
+                                </div>
+                                <div class="checkout-grid-2">
+                                    <div class="ecom-field">
+                                        <label for="cc-exp">${esc(tr.coCcExp)}</label>
+                                        <span id="cc-exp-hint" class="field-hint">${esc(tr.coCcExpHint)}</span>
+                                        <input id="cc-exp" name="cc-exp" type="text" autocomplete="cc-exp" aria-describedby="cc-exp-hint" maxlength="5" required placeholder="AA/YY">
+                                    </div>
+                                    <div class="ecom-field">
+                                        <label for="cc-csc">${esc(tr.coCcCsc)}</label>
+                                        <span class="field-hint">${esc(tr.coCcCscHint)}</span>
+                                        <input id="cc-csc" name="cc-csc" type="text" autocomplete="cc-csc" inputmode="numeric" maxlength="4" pattern="[0-9]{3,4}" required placeholder="123">
+                                    </div>
+                                </div>
+                                <div class="ecom-field">
+                                    <label for="co-installment">${esc(tr.coInstallment)}</label>
+                                    <select id="co-installment" name="installment">
+                                        <option value="1">${esc(tr.coSingleShot(formatTRY(total)))}</option>
+                                        <option value="3">${esc(tr.coInstFmt(3, formatTRY(total / 3)))}</option>
+                                        <option value="6">${esc(tr.coInstFmt(6, formatTRY(total / 6)))}</option>
+                                        <option value="9">${esc(tr.coInstFmt(9, formatTRY(total / 9)))}</option>
+                                    </select>
+                                </div>
+                                <p class="field-hint">
+                                    <i class="fa-solid fa-lock"></i> ${esc(tr.coPosHint(providerName, !!payCfg.endpointUrl))}
+                                </p>
+                              </div>`
+                            : `<div style="background:var(--color-light);border:1px solid var(--color-border);border-radius:10px;padding:16px;font-size:0.86rem;line-height:1.6;">
+                                <strong>${esc(tr.coEftTitle)}</strong><br>
+                                ${tr.coEftDesc}<br>
+                                <strong>${esc(tr.coTotalPay)}</strong> <strong>${formatTRY(total)}</strong>
+                              </div>`
+                    }
+
+                    <div class="legal-checks">
+                        <label class="legal-check-item">
+                            <input type="checkbox" required>
+                            <span><a href="legal.html#on-bilgilendirme" target="_blank" rel="noopener noreferrer">${esc(tr.coLegal1)}</a>${esc(tr.coLegal1Tail)}</span>
+                        </label>
+                        <label class="legal-check-item">
+                            <input type="checkbox" required>
+                            <span><a href="legal.html#mesafeli-satis" target="_blank" rel="noopener noreferrer">${esc(tr.coLegal2a)}</a> &amp; <a href="legal.html#iptal-iade" target="_blank" rel="noopener noreferrer">${esc(tr.coLegal2b)}</a>${esc(tr.coLegal2Tail)}</span>
+                        </label>
+                        <label class="legal-check-item">
+                            <input type="checkbox" required>
+                            <span><a href="legal.html#kvkk" target="_blank" rel="noopener noreferrer">${esc(tr.coLegal3)}</a>${esc(tr.coLegal3Tail)}</span>
+                        </label>
+                    </div>
+
+                    <div class="checkout-sticky-foot">
+                        <button type="button" class="sidebar-reset-btn" id="co-back-btn" style="width:auto;padding:10px 18px;">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ${esc(tr.coBack)}
+                        </button>
+                        <button type="submit" class="btn btn-primary" enterkeyhint="done">
+                            <i class="fa-solid fa-check" aria-hidden="true"></i> ${esc(tr.coConfirmOrder(formatTRY(total)))}
+                        </button>
+                    </div>
+                </form>
+            `;
+
+            body.querySelectorAll('[data-paytab]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.checkoutData.paymentTab = btn.dataset.paytab;
+                    renderCheckout();
+                });
+            });
+
+            document.getElementById('co-back-btn')?.addEventListener('click', () => {
+                state.checkoutStep = 1;
+                renderCheckout();
+            });
+
+            document.getElementById('checkout-step2-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const inst = document.getElementById('co-installment');
+                state.checkoutData.installment = inst ? Number(inst.value) : 1;
+
+                const orderId = 'MMZ-' + Date.now().toString().slice(-6);
+                const order = {
+                    id: orderId,
+                    createdAt: new Date().toISOString(),
+                    status: state.checkoutData.paymentTab === 'card' ? 'Ödeme Alındı' : 'Havale Bekleniyor',
+                    paymentMethod: state.checkoutData.paymentTab === 'card' ? `${providerName} Kart (${state.checkoutData.installment} Taksit)` : 'Havale / EFT',
+                    customer: { ...state.checkoutData },
+                    items: [...state.cart],
+                    subtotal,
+                    shipping,
+                    total,
+                };
+
+                if (state.checkoutData.paymentTab === 'card' && payCfg.endpointUrl) {
+                    try {
+                        const r = await fetch(payCfg.endpointUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(order),
+                        });
+                        if (r.ok) {
+                            const json = await r.json();
+                            if (json.paymentPageUrl) {
+                                window.location.href = json.paymentPageUrl;
+                                return;
+                            }
+                        }
+                    } catch (err) {
+                        console.warn('POS endpoint fallback to local order record:', err);
+                    }
+                }
+
+                const existingOrders = JSON.parse(localStorage.getItem(LS_ORDERS_KEY) || '[]');
+                existingOrders.unshift(order);
+                localStorage.setItem(LS_ORDERS_KEY, JSON.stringify(existingOrders));
+
+                state.lastOrder = order;
+                state.cart = [];
+                saveCart();
+                state.checkoutStep = 3;
+                renderCheckout();
+            });
+            return;
+        }
+
+        const ord = state.lastOrder;
+        body.innerHTML = `
+            <div style="text-align:center;padding:24px 12px;display:flex;flex-direction:column;gap:14px;align-items:center;">
+                <div style="width:64px;height:64px;border-radius:50%;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:1.8rem;">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h2>${esc(tr.coDoneTitle)}</h2>
+                <p style="color:var(--color-light-muted);max-width:480px;">
+                    ${tr.coDoneSub(esc(ord?.id), esc(ord?.customer?.email))}
+                </p>
+                <div style="background:var(--color-light);border:1px solid var(--color-border);border-radius:10px;padding:14px 20px;width:100%;max-width:460px;text-align:left;font-size:0.86rem;">
+                    <div><strong>${esc(tr.coDoneMethod)}</strong> ${esc(ord?.paymentMethod)}</div>
+                    <div><strong>${esc(tr.coDoneAddr)}</strong> ${esc(ord?.customer?.fullname)} · ${esc(ord?.customer?.district)}/${esc(ord?.customer?.city)}</div>
+                    <div><strong>${esc(tr.coDoneTotal)}</strong> ${formatTRY(ord?.total || 0)}</div>
+                </div>
+                <button type="button" class="btn btn-primary" id="co-finish-btn">${esc(tr.coBackStore)}</button>
+            </div>
+        `;
+        document.getElementById('co-finish-btn')?.addEventListener('click', () => {
+            document.getElementById('checkout-dialog')?.close();
+        });
+    }
+
+    // =========================================================================
+    // Event Delegation & Initialization
+    // =========================================================================
+    function bindEvents() {
+        document.getElementById('catalog-search')?.addEventListener('input', (e) => {
+            state.filters.search = e.target.value;
+            state.visibleCount = state.pageSize;
+            renderCatalog();
+        });
+
+        document.getElementById('catalog-sort')?.addEventListener('change', (e) => {
+            state.filters.sort = e.target.value;
+            renderCatalog();
+        });
+
+        document.getElementById('mobile-filter-toggle')?.addEventListener('click', () => {
+            document.getElementById('shop-sidebar')?.classList.toggle('open');
+        });
+        document.getElementById('mobile-sidebar-close')?.addEventListener('click', () => {
+            document.getElementById('shop-sidebar')?.classList.remove('open');
+        });
+        document.getElementById('mobile-sidebar-apply')?.addEventListener('click', () => {
+            document.getElementById('shop-sidebar')?.classList.remove('open');
+        });
+
+        document.getElementById('material-select')?.addEventListener('change', (e) => {
+            state.filters.material = e.target.value;
+            state.visibleCount = state.pageSize;
+            renderCatalog();
+        });
+
+        document.getElementById('priced-only-checkbox')?.addEventListener('change', (e) => {
+            state.filters.pricedOnly = e.target.checked;
+            state.visibleCount = state.pageSize;
+            renderCatalog();
+        });
+
+        document.getElementById('price-min')?.addEventListener('input', (e) => {
+            state.filters.minPrice = e.target.value;
+            state.visibleCount = state.pageSize;
+            renderCatalog();
+        });
+
+        document.getElementById('price-max')?.addEventListener('input', (e) => {
+            state.filters.maxPrice = e.target.value;
+            state.visibleCount = state.pageSize;
+            renderCatalog();
+        });
+
+        document.getElementById('sidebar-reset-btn')?.addEventListener('click', resetFilters);
+
+        document.getElementById('rosette-pills')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-rosette]');
+            if (!btn) return;
+            state.filters.rosette = btn.dataset.rosette;
+            state.visibleCount = state.pageSize;
+            renderCatalog();
+        });
+
+        document.getElementById('sidebar-categories')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-cat]');
+            if (!btn) return;
+            state.filters.category = btn.dataset.cat;
+            state.visibleCount = state.pageSize;
+            renderCatalog();
+        });
+
+        document.getElementById('sidebar-materials')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-mat]');
+            if (!btn) return;
+            state.filters.material = btn.dataset.mat;
+            state.visibleCount = state.pageSize;
+            renderCatalog();
+        });
+
+        document.getElementById('active-filter-chips')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-clear]');
+            if (!btn) return;
+            const k = btn.dataset.clear;
+            if (k === 'category') state.filters.category = 'all';
+            if (k === 'material') state.filters.material = 'all';
+            if (k === 'priced') state.filters.pricedOnly = false;
+            if (k === 'rosette') state.filters.rosette = 'all';
+            if (k === 'search') {
+                state.filters.search = '';
+                const s = document.getElementById('catalog-search');
+                if (s) s.value = '';
+            }
+            if (k === 'price') {
+                state.filters.minPrice = '';
+                state.filters.maxPrice = '';
+                const pmin = document.getElementById('price-min');
+                const pmax = document.getElementById('price-max');
+                if (pmin) pmin.value = '';
+                if (pmax) pmax.value = '';
+            }
+            renderCatalog();
+        });
+
+        document.getElementById('ecom-grid')?.addEventListener('click', (e) => {
+            const trigger = e.target.closest('[data-open-pid]');
+            if (trigger) {
+                openProductModal(trigger.dataset.openPid);
+                return;
+            }
+            if (e.target.closest('#empty-reset-btn')) {
+                resetFilters();
+            }
+        });
+
+        document.querySelectorAll('[data-quick-brawo]').forEach((btn) => {
+            btn.addEventListener('click', () => openProductModal(btn.dataset.quickBrawo));
+        });
+
+        document.getElementById('catalog-pagination')?.addEventListener('click', (e) => {
+            if (e.target.closest('#load-more-btn')) {
+                state.visibleCount += state.pageSize;
+                renderCatalog();
+            }
+        });
+
+        document.getElementById('pm-body')?.addEventListener('click', (e) => {
+            const mBtn = e.target.closest('[data-pm-mount]');
+            if (mBtn) {
+                state.modalSel.mountType = mBtn.dataset.pmMount;
+                renderProductModal();
+                return;
+            }
+            const cBtn = e.target.closest('[data-pm-color]');
+            if (cBtn) {
+                state.modalSel.colorCode = cBtn.dataset.pmColor;
+                renderProductModal();
+                return;
+            }
+            const lBtn = e.target.closest('[data-pm-lock]');
+            if (lBtn) {
+                state.modalSel.lockType = lBtn.dataset.pmLock;
+                renderProductModal();
+                return;
+            }
+            const oBtn = e.target.closest('[data-pm-opt]');
+            if (oBtn) {
+                state.modalSel.option = oBtn.dataset.pmOpt;
+                renderProductModal();
+                return;
+            }
+            const fBtn = e.target.closest('[data-pm-fin]');
+            if (fBtn) {
+                state.modalSel.finish = fBtn.dataset.pmFin;
+                renderProductModal();
+                return;
+            }
+            if (e.target.closest('#pm-qty-minus')) {
+                state.modalSel.qty = Math.max(1, state.modalSel.qty - 1);
+                renderProductModal();
+                return;
+            }
+            if (e.target.closest('#pm-qty-plus')) {
+                state.modalSel.qty += 1;
+                renderProductModal();
+                return;
+            }
+            if (e.target.closest('#pm-add-cart-btn')) {
+                addConfiguredToCart();
+            }
+        });
+
+        document.getElementById('cart-open-btn')?.addEventListener('click', openCartDrawer);
+
+        document.getElementById('cart-items-list')?.addEventListener('click', (e) => {
+            const dec = e.target.closest('[data-cart-dec]');
+            const inc = e.target.closest('[data-cart-inc]');
+            const del = e.target.closest('[data-cart-del]');
+            if (dec) {
+                const idx = Number(dec.dataset.cartDec);
+                if (state.cart[idx].qty > 1) state.cart[idx].qty -= 1;
+                else state.cart.splice(idx, 1);
+                saveCart();
+                renderCartDrawer();
+            } else if (inc) {
+                const idx = Number(inc.dataset.cartInc);
+                state.cart[idx].qty += 1;
+                saveCart();
+                renderCartDrawer();
+            } else if (del) {
+                const idx = Number(del.dataset.cartDel);
+                state.cart.splice(idx, 1);
+                saveCart();
+                renderCartDrawer();
+            }
+        });
+
+        document.getElementById('cart-footer')?.addEventListener('click', (e) => {
+            if (e.target.closest('#cart-checkout-btn')) {
+                openCheckoutModal();
+            }
+        });
+
+        window.addEventListener('mmzara:langchange', (e) => {
+            state.lang = e.detail?.lang || 'tr';
+            syncStaticStoreLabels();
+            if (document.getElementById('ecom-grid')) renderCatalog();
+            if (document.getElementById('product-modal')?.open) renderProductModal();
+            if (document.getElementById('cart-dialog')?.open) renderCartDrawer();
+            if (document.getElementById('checkout-dialog')?.open) renderCheckout();
+        });
+    }
+
+    function resetFilters() {
+        state.filters = {
+            category: 'all',
+            material: 'all',
+            rosette: 'all',
+            pricedOnly: false,
+            search: '',
+            minPrice: '',
+            maxPrice: '',
+            sort: 'featured',
+        };
+        state.visibleCount = state.pageSize;
+        const s = document.getElementById('catalog-search');
+        const pmin = document.getElementById('price-min');
+        const pmax = document.getElementById('price-max');
+        if (s) s.value = '';
+        if (pmin) pmin.value = '';
+        if (pmax) pmax.value = '';
+        renderCatalog();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        setupDialogFallback();
+        loadCart();
+        bindEvents();
+        try {
+            await loadCatalog();
+            applyUrlFilters();
+            syncStaticStoreLabels();
+            if (document.getElementById('ecom-grid')) {
+                renderCatalog();
+            }
+        } catch (err) {
+            console.error('Failed to load catalog:', err);
+            const grid = document.getElementById('ecom-grid');
+            if (grid) {
+                grid.innerHTML = `<div class="catalog-empty"><h3>Katalog yüklenemedi</h3><p>Lütfen sayfayı yenileyin.</p></div>`;
+            }
+        }
+    });
+})();
