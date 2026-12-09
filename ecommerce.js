@@ -1214,6 +1214,16 @@
                 unitPrice,
                 qty: state.modalSel.qty,
                 image: imgSrc,
+                ...(p.has3Step
+                    ? {
+                          mountType: state.modalSel.mountType,
+                          colorCode: state.modalSel.colorCode,
+                          lockType: state.modalSel.lockType,
+                      }
+                    : {
+                          option: state.modalSel.option,
+                          finish: state.modalSel.finish,
+                      }),
             });
         }
 
@@ -1544,15 +1554,24 @@
                         submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${esc(tr.coPaytrLoading)}`;
                     }
                     try {
+                        const verifiedItemsPayload = state.cart.map((item) => ({
+                            productId: item.productId,
+                            qty: item.qty,
+                            mountType: item.mountType,
+                            colorCode: item.colorCode,
+                            lockType: item.lockType,
+                            option: item.option,
+                            finish: item.finish,
+                            sku: item.sku,
+                            variant: item.variant,
+                        }));
+
                         const res = await fetch(payCfg.endpointUrl, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 customer: { ...state.checkoutData },
-                                items: [...state.cart],
-                                subtotal,
-                                shipping,
-                                total,
+                                items: verifiedItemsPayload,
                                 lang: state.lang === 'en' ? 'en' : 'tr',
                             }),
                         });
@@ -1568,9 +1587,9 @@
                             paymentMethod: 'PayTR Kredi/Banka Kartı (3D)',
                             customer: { ...state.checkoutData },
                             items: [...state.cart],
-                            subtotal,
-                            shipping,
-                            total,
+                            subtotal: json.verifiedSubtotal ?? subtotal,
+                            shipping: json.verifiedShipping ?? shipping,
+                            total: json.verifiedTotal ?? total,
                         };
                         const existingOrders = JSON.parse(localStorage.getItem(LS_ORDERS_KEY) || '[]');
                         existingOrders.unshift(pendingOrder);

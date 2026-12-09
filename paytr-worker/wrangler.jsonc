@@ -9,9 +9,10 @@
       "enabled": true
     }
   },
+  // PAYTR_MERCHANT_ID, PAYTR_MERCHANT_KEY ve PAYTR_MERCHANT_SALT yalnızca Cloudflare Secrets/Variables üzerinde tutulur.
   "vars": {
-    "PAYTR_MERCHANT_ID": "786634",
     "PAYTR_TEST_MODE": "1",
-    "SITE_ORIGIN": "https://mmzara.com"
+    "SITE_ORIGIN": "https://mmzara.com",
+    "CATALOG_URL": "https://mmzara.com/data/products.json"
   }
 }
