@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mmzara-paytr",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-07",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "PAYTR_MERCHANT_ID": "786634",
+    "PAYTR_TEST_MODE": "1",
+    "SITE_ORIGIN": "https://mmzara.com"
+  }
+}

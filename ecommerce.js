@@ -6,6 +6,7 @@
     const LS_CART_KEY = 'mmzara_cart';
     const LS_ORDERS_KEY = 'mmzara_orders';
     const LS_PAYMENT_KEY = 'mmzara_payment_config';
+    const DEFAULT_PAYTR_TOKEN_URL = 'https://mmzara-paytr.mmzara.workers.dev/api/paytr/token';
 
     const I18N = {
         tr: {
@@ -91,18 +92,14 @@
             coNextPayment: 'Ödeme Adımına Geç',
             coCardTab: (prov) => `Kredi / Banka Kartı (${prov} 3D)`,
             coEftTab: 'Havale / EFT',
-            coCcName: 'Kart Üzerindeki İsim *',
-            coCcNum: 'Kart Numarası *',
-            coCcExp: 'Son Kullanma Tarihi *',
-            coCcExpHint: 'Format: AA/YY (Örn. 08/29)',
-            coCcCsc: 'Güvenlik Kodu (CVV/CVC) *',
-            coCcCscHint: 'Kart arkasındaki 3 veya 4 hane',
-            coInstallment: 'Taksit Seçeneği',
-            coSingleShot: (tot) => `Tek Çekim — ${tot}`,
-            coInstFmt: (n, per) => `${n} Taksit — ${n} x ${per}`,
-            coPosHint: (prov, connected) => `${prov} sanal POS entegrasyonu (${connected ? 'Canlı Backend Bağlı' : 'Demo / Sanal POS Onay Modu'}). Kart bilgileriniz 256-bit SSL ile korunur.`,
+            coPaytrInfoTitle: 'PayTR 256-Bit SSL Güvenli Ödeme Altyapısı',
+            coPaytrInfoDesc: 'Sözleşmeleri onaylayıp devam ettiğinizde resmi PayTR güvenli ödeme ekranı açılır. Visa, Mastercard ve Troy kartlarınızla tek çekim veya taksitli 3D Secure ödeme yapabilirsiniz.',
+            coPaytrProceedBtn: (tot) => `PayTR Güvenli Ödeme Ekranına Geç (${tot})`,
+            coPaytrLoading: 'PayTR ödeme ekranı hazırlanıyor...',
+            coPaytrIframeTitle: 'PayTR Güvenli Ödeme Ekranı',
+            coPaytrErrGeneric: 'PayTR ödeme oturumu başlatılamadı. Lütfen bilgilerinizi kontrol edin veya Havale / EFT ile devam edin.',
             coEftTitle: 'Banka Havalesi / EFT Bilgileri',
-            coEftDesc: 'Alıcı Ünvanı: <strong>MMZARA METAL</strong><br>Açıklama: Sipariş numaranızı ödeme açıklamasına yazınız.',
+            coEftDesc: 'Alıcı Ünvanı: <strong>MM ZARA METAL SANAYİ VE TİCARET LİMİTED ŞİRKETİ</strong><br>Açıklama: Sipariş numaranızı ödeme açıklamasına yazınız.',
             coLegal1: 'Ön Bilgilendirme Formu',
             coLegal1Tail: "'nu okudum ve onaylıyorum.",
             coLegal2a: 'Mesafeli Satış Sözleşmesi',
@@ -210,18 +207,14 @@
             coNextPayment: 'Proceed to Payment',
             coCardTab: (prov) => `Credit / Debit Card (${prov} 3D)`,
             coEftTab: 'Bank Transfer / EFT',
-            coCcName: 'Name on Card *',
-            coCcNum: 'Card Number *',
-            coCcExp: 'Expiry Date *',
-            coCcExpHint: 'Format: MM/YY (e.g. 08/29)',
-            coCcCsc: 'Security Code (CVV/CVC) *',
-            coCcCscHint: '3 or 4 digits on the back of your card',
-            coInstallment: 'Installment Plan',
-            coSingleShot: (tot) => `Single Payment — ${tot}`,
-            coInstFmt: (n, per) => `${n} Installments — ${n} x ${per}`,
-            coPosHint: (prov, connected) => `${prov} virtual POS (${connected ? 'Live Backend Connected' : 'Demo / POS Review Mode'}). Card details are encrypted with 256-bit SSL.`,
+            coPaytrInfoTitle: 'PayTR 256-Bit SSL Secure Checkout',
+            coPaytrInfoDesc: 'After accepting the agreements below, the official PayTR secure payment screen opens inside this window. Pay via 3D Secure with Visa, Mastercard, or Troy (single or installment).',
+            coPaytrProceedBtn: (tot) => `Proceed to PayTR Secure Checkout (${tot})`,
+            coPaytrLoading: 'Preparing PayTR payment screen...',
+            coPaytrIframeTitle: 'PayTR Secure Payment Form',
+            coPaytrErrGeneric: 'Could not start PayTR checkout session. Please check your details or use Bank Transfer / EFT.',
             coEftTitle: 'Bank Transfer / EFT Details',
-            coEftDesc: 'Account Holder: <strong>MMZARA METAL</strong><br>Reference: Include your order ID in the transfer description.',
+            coEftDesc: 'Account Holder: <strong>MM ZARA METAL SANAYİ VE TİCARET LİMİTED ŞİRKETİ</strong><br>Reference: Include your order ID in the transfer description.',
             coLegal1: 'Preliminary Information Form',
             coLegal1Tail: ' — I have read and accept.',
             coLegal2a: 'Distance Sales Agreement',
@@ -329,18 +322,14 @@
             coNextPayment: 'الانتقال للدفع',
             coCardTab: (prov) => `بطاقة ائتمان / خصم (${prov} 3D)`,
             coEftTab: 'تحويل بنكي / EFT',
-            coCcName: 'الاسم على البطاقة *',
-            coCcNum: 'رقم البطاقة *',
-            coCcExp: 'تاريخ الانتهاء *',
-            coCcExpHint: 'الصيغة: MM/YY (مثال: 08/29)',
-            coCcCsc: 'رمز الأمان (CVV/CVC) *',
-            coCcCscHint: '3 أو 4 أرقام خلف البطاقة',
-            coInstallment: 'خيار التقسيط',
-            coSingleShot: (tot) => `دفعة واحدة — ${tot}`,
-            coInstFmt: (n, per) => `${n} أقساط — ${n} x ${per}`,
-            coPosHint: (prov, connected) => `بوابة ${prov} (${connected ? 'متصلة' : 'وضع المعاينة'}). بيانات البطاقة محمية بتشفير 256-bit SSL.`,
+            coPaytrInfoTitle: 'بوابة الدفع الآمنة PayTR بتشفير 256-bit SSL',
+            coPaytrInfoDesc: 'عند الموافقة على الشروط والمتابعة ستظهر شاشة الدفع الرسمية من PayTR بتقنية 3D Secure لبطاقات Visa و Mastercard و Troy.',
+            coPaytrProceedBtn: (tot) => `الانتقال إلى شاشة PayTR الآمنة (${tot})`,
+            coPaytrLoading: 'جاري تجهيز شاشة الدفع...',
+            coPaytrIframeTitle: 'شاشة الدفع الآمنة PayTR',
+            coPaytrErrGeneric: 'تعذر بدء جلسة الدفع عبر PayTR. يرجى التحقق من البيانات أو اختيار التحويل البنكي.',
             coEftTitle: 'بيانات التحويل البنكي',
-            coEftDesc: 'اسم المستفيد: <strong>MMZARA METAL</strong><br>يرجى كتابة رقم الطلب في ملاحظات التحويل.',
+            coEftDesc: 'اسم المستفيد: <strong>MM ZARA METAL SANAYİ VE TİCARET LİMİTED ŞİRKETİ</strong><br>يرجى كتابة رقم الطلب في ملاحظات التحويل.',
             coLegal1: 'نموذج المعلومات المسبقة',
             coLegal1Tail: ' — قرأت وأوافق.',
             coLegal2a: 'اتفاقية البيع عن بعد',
@@ -483,9 +472,14 @@
     function getPaymentConfig() {
         try {
             const raw = localStorage.getItem(LS_PAYMENT_KEY);
-            return raw ? JSON.parse(raw) : { provider: 'paytr', mode: 'test', endpointUrl: '' };
+            const parsed = raw ? JSON.parse(raw) : {};
+            return {
+                provider: parsed.provider || 'paytr',
+                mode: parsed.mode || 'test',
+                endpointUrl: (parsed.endpointUrl || '').trim() || DEFAULT_PAYTR_TOKEN_URL,
+            };
         } catch {
-            return { provider: 'paytr', mode: 'test', endpointUrl: '' };
+            return { provider: 'paytr', mode: 'test', endpointUrl: DEFAULT_PAYTR_TOKEN_URL };
         }
     }
 
@@ -1236,9 +1230,27 @@
     // =========================================================================
     // PayTR / iyzico Ready Checkout Modal
     // =========================================================================
+    function loadPaytrIframeResizer() {
+        if (typeof window.iFrameResize === 'function') {
+            window.iFrameResize({}, '#paytriframe');
+            return;
+        }
+        if (document.getElementById('paytr-resizer-script')) return;
+        const s = document.createElement('script');
+        s.id = 'paytr-resizer-script';
+        s.src = 'https://www.paytr.com/js/iframeResizer.min.js';
+        s.onload = () => {
+            if (typeof window.iFrameResize === 'function') {
+                window.iFrameResize({}, '#paytriframe');
+            }
+        };
+        document.head.appendChild(s);
+    }
+
     function openCheckoutModal() {
         document.getElementById('cart-dialog')?.close();
         state.checkoutStep = 1;
+        state.paytrIframeUrl = null;
         renderCheckout();
         const dlg = document.getElementById('checkout-dialog');
         if (dlg && !dlg.open) dlg.showModal();
@@ -1369,38 +1381,18 @@
 
                     ${
                         isCard
-                            ? `<div style="display:flex;flex-direction:column;gap:12px;border:1px solid var(--color-border);border-radius:10px;padding:16px;">
-                                <div class="ecom-field">
-                                    <label for="cc-name">${esc(tr.coCcName)}</label>
-                                    <input id="cc-name" name="cc-name" type="text" autocomplete="cc-name" maxlength="60" required placeholder="AD SOYAD" autofocus>
-                                </div>
-                                <div class="ecom-field">
-                                    <label for="cc-number">${esc(tr.coCcNum)}</label>
-                                    <input id="cc-number" name="cc-number" type="text" autocomplete="cc-number" inputmode="numeric" maxlength="19" pattern="[\\d ]{13,19}" required placeholder="0000 0000 0000 0000">
-                                </div>
-                                <div class="checkout-grid-2">
-                                    <div class="ecom-field">
-                                        <label for="cc-exp">${esc(tr.coCcExp)}</label>
-                                        <span id="cc-exp-hint" class="field-hint">${esc(tr.coCcExpHint)}</span>
-                                        <input id="cc-exp" name="cc-exp" type="text" autocomplete="cc-exp" aria-describedby="cc-exp-hint" maxlength="5" required placeholder="AA/YY">
-                                    </div>
-                                    <div class="ecom-field">
-                                        <label for="cc-csc">${esc(tr.coCcCsc)}</label>
-                                        <span class="field-hint">${esc(tr.coCcCscHint)}</span>
-                                        <input id="cc-csc" name="cc-csc" type="text" autocomplete="cc-csc" inputmode="numeric" maxlength="4" pattern="[0-9]{3,4}" required placeholder="123">
+                            ? `<div class="paytr-card-box">
+                                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                                    <strong style="font-size:0.95rem;"><i class="fa-solid fa-shield-halved" style="color:var(--color-primary-dark);"></i> ${esc(tr.coPaytrInfoTitle)}</strong>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                        <span class="pay-pill" style="background:var(--color-dark);color:#fff;">VISA</span>
+                                        <span class="pay-pill" style="background:var(--color-dark);color:#fff;">MASTERCARD</span>
+                                        <span class="pay-pill" style="background:var(--color-dark);color:#fff;">TROY</span>
+                                        <span class="pay-pill" style="background:var(--color-primary);color:#fff;">3D SECURE</span>
                                     </div>
                                 </div>
-                                <div class="ecom-field">
-                                    <label for="co-installment">${esc(tr.coInstallment)}</label>
-                                    <select id="co-installment" name="installment">
-                                        <option value="1">${esc(tr.coSingleShot(formatTRY(total)))}</option>
-                                        <option value="3">${esc(tr.coInstFmt(3, formatTRY(total / 3)))}</option>
-                                        <option value="6">${esc(tr.coInstFmt(6, formatTRY(total / 6)))}</option>
-                                        <option value="9">${esc(tr.coInstFmt(9, formatTRY(total / 9)))}</option>
-                                    </select>
-                                </div>
-                                <p class="field-hint">
-                                    <i class="fa-solid fa-lock"></i> ${esc(tr.coPosHint(providerName, !!payCfg.endpointUrl))}
+                                <p style="font-size:0.85rem;color:var(--color-light-muted);line-height:1.55;">
+                                    ${esc(tr.coPaytrInfoDesc)}
                                 </p>
                               </div>`
                             : `<div style="background:var(--color-light);border:1px solid var(--color-border);border-radius:10px;padding:16px;font-size:0.86rem;line-height:1.6;">
@@ -1409,6 +1401,8 @@
                                 <strong>${esc(tr.coTotalPay)}</strong> <strong>${formatTRY(total)}</strong>
                               </div>`
                     }
+
+                    <div id="co-paytr-error" class="paytr-error-box" style="display:none;"></div>
 
                     <div class="legal-checks">
                         <label class="legal-check-item">
@@ -1429,8 +1423,8 @@
                         <button type="button" class="sidebar-reset-btn" id="co-back-btn" style="width:auto;padding:10px 18px;">
                             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ${esc(tr.coBack)}
                         </button>
-                        <button type="submit" class="btn btn-primary" enterkeyhint="done">
-                            <i class="fa-solid fa-check" aria-hidden="true"></i> ${esc(tr.coConfirmOrder(formatTRY(total)))}
+                        <button type="submit" class="btn btn-primary" id="co-submit-pay-btn" enterkeyhint="done">
+                            <i class="fa-solid fa-lock" aria-hidden="true"></i> ${esc(isCard ? tr.coPaytrProceedBtn(formatTRY(total)) : tr.coConfirmOrder(formatTRY(total)))}
                         </button>
                     </div>
                 </form>
@@ -1450,15 +1444,77 @@
 
             document.getElementById('checkout-step2-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const inst = document.getElementById('co-installment');
-                state.checkoutData.installment = inst ? Number(inst.value) : 1;
+                const errBox = document.getElementById('co-paytr-error');
+                const submitBtn = document.getElementById('co-submit-pay-btn');
+                if (errBox) {
+                    errBox.style.display = 'none';
+                    errBox.textContent = '';
+                }
 
+                if (state.checkoutData.paymentTab === 'card') {
+                    const origHtml = submitBtn ? submitBtn.innerHTML : '';
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${esc(tr.coPaytrLoading)}`;
+                    }
+                    try {
+                        const res = await fetch(payCfg.endpointUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                customer: { ...state.checkoutData },
+                                items: [...state.cart],
+                                subtotal,
+                                shipping,
+                                total,
+                                lang: state.lang === 'en' ? 'en' : 'tr',
+                            }),
+                        });
+                        const json = await res.json().catch(() => ({}));
+                        if (!res.ok || json.status !== 'success' || !json.iframeUrl) {
+                            throw new Error(json.reason || tr.coPaytrErrGeneric);
+                        }
+
+                        const pendingOrder = {
+                            id: json.merchant_oid,
+                            createdAt: new Date().toISOString(),
+                            status: 'PayTR Ödeme Bekleniyor',
+                            paymentMethod: 'PayTR Kredi/Banka Kartı (3D)',
+                            customer: { ...state.checkoutData },
+                            items: [...state.cart],
+                            subtotal,
+                            shipping,
+                            total,
+                        };
+                        const existingOrders = JSON.parse(localStorage.getItem(LS_ORDERS_KEY) || '[]');
+                        existingOrders.unshift(pendingOrder);
+                        localStorage.setItem(LS_ORDERS_KEY, JSON.stringify(existingOrders));
+
+                        state.lastOrder = pendingOrder;
+                        state.paytrIframeUrl = json.iframeUrl;
+                        state.checkoutStep = 3;
+                        renderCheckout();
+                        return;
+                    } catch (err) {
+                        if (errBox) {
+                            errBox.textContent = err?.message || tr.coPaytrErrGeneric;
+                            errBox.style.display = 'block';
+                        }
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = origHtml;
+                        }
+                        return;
+                    }
+                }
+
+                // Havale / EFT order creation
                 const orderId = 'MMZ-' + Date.now().toString().slice(-6);
                 const order = {
                     id: orderId,
                     createdAt: new Date().toISOString(),
-                    status: state.checkoutData.paymentTab === 'card' ? 'Ödeme Alındı' : 'Havale Bekleniyor',
-                    paymentMethod: state.checkoutData.paymentTab === 'card' ? `${providerName} Kart (${state.checkoutData.installment} Taksit)` : 'Havale / EFT',
+                    status: 'Havale Bekleniyor',
+                    paymentMethod: 'Havale / EFT',
                     customer: { ...state.checkoutData },
                     items: [...state.cart],
                     subtotal,
@@ -1466,33 +1522,38 @@
                     total,
                 };
 
-                if (state.checkoutData.paymentTab === 'card' && payCfg.endpointUrl) {
-                    try {
-                        const r = await fetch(payCfg.endpointUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(order),
-                        });
-                        if (r.ok) {
-                            const json = await r.json();
-                            if (json.paymentPageUrl) {
-                                window.location.href = json.paymentPageUrl;
-                                return;
-                            }
-                        }
-                    } catch (err) {
-                        console.warn('POS endpoint fallback to local order record:', err);
-                    }
-                }
-
                 const existingOrders = JSON.parse(localStorage.getItem(LS_ORDERS_KEY) || '[]');
                 existingOrders.unshift(order);
                 localStorage.setItem(LS_ORDERS_KEY, JSON.stringify(existingOrders));
 
+                state.paytrIframeUrl = null;
                 state.lastOrder = order;
                 state.cart = [];
                 saveCart();
                 state.checkoutStep = 3;
+                renderCheckout();
+            });
+            return;
+        }
+
+        if (state.paytrIframeUrl) {
+            body.innerHTML = `
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.84rem;">
+                        <span><strong>${esc(tr.coPaytrIframeTitle)}</strong> · Ref: <code>${esc(state.lastOrder?.id || '')}</code></span>
+                        <button type="button" class="sidebar-reset-btn" id="co-iframe-back" style="width:auto;padding:6px 12px;">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ${esc(tr.coBack)}
+                        </button>
+                    </div>
+                    <div class="paytr-iframe-wrap">
+                        <iframe src="${esc(state.paytrIframeUrl)}" id="paytriframe" class="paytr-iframe" frameborder="0" scrolling="yes" title="${esc(tr.coPaytrIframeTitle)}"></iframe>
+                    </div>
+                </div>
+            `;
+            loadPaytrIframeResizer();
+            document.getElementById('co-iframe-back')?.addEventListener('click', () => {
+                state.paytrIframeUrl = null;
+                state.checkoutStep = 2;
                 renderCheckout();
             });
             return;

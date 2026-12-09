@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Ödeme Başarılı | MMZARA METAL</title>
+    <link rel="icon" type="image/png" href="public/images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .result-shell {
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px 60px;
+            background: var(--color-light);
+        }
+        .result-card {
+            width: min(560px, 100%);
+            background: #ffffff;
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .result-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: #dcfce7;
+            color: #15803d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .result-meta {
+            width: 100%;
+            background: var(--color-light);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 0.88rem;
+            line-height: 1.7;
+        }
+        .result-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header scrolled">
+        <div class="header-container">
+            <a href="index.html" class="logo-link-img">
+                <img src="public/images/logo.png" alt="MMZARA METAL" class="logo-img">
+                <div class="logo-text-group">
+                    <span class="logo-text">MMZARA</span>
+                    <span class="logo-subtext">METAL</span>
+                </div>
+            </a>
+        </div>
+    </header>
+
+    <main class="result-shell">
+        <section class="result-card">
+            <div class="result-icon"><i class="fa-solid fa-check"></i></div>
+            <h1>Ödemeniz Başarıyla Alındı</h1>
+            <p style="color: var(--color-light-muted);">
+                Siparişiniz onaylandı. Hazırlık ve kargo bilgileri kayıtlı e-posta adresinize iletilecektir.
+            </p>
+            <div class="result-meta">
+                <div><strong>Sipariş / İşlem No:</strong> <span id="order-oid">—</span></div>
+                <div><strong>Satıcı:</strong> MM ZARA METAL SANAYİ VE TİCARET LİMİTED ŞİRKETİ</div>
+                <div><strong>Destek:</strong> <a href="tel:+905397863541" style="color:var(--color-primary-dark);font-weight:600;">+90 539 786 35 41</a> · <a href="mailto:info@mmzara.com" style="color:var(--color-primary-dark);font-weight:600;">info@mmzara.com</a></div>
+            </div>
+            <div class="result-actions">
+                <a href="products.html" class="btn btn-primary">Alışverişe Devam Et</a>
+                <a href="index.html" class="btn btn-secondary" style="color:var(--color-dark);border-color:var(--color-border);">Ana Sayfa</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            const oid = params.get('oid');
+            const oidEl = document.getElementById('order-oid');
+            if (oidEl && oid) oidEl.textContent = oid;
+
+            // Update pending PayTR order status & clear cart
+            try {
+                const orders = JSON.parse(localStorage.getItem('mmzara_orders') || '[]');
+                if (oid) {
+                    const ord = orders.find((o) => o.id === oid);
+                    if (ord) {
+                        ord.status = 'Ödeme Alındı (PayTR)';
+                        localStorage.setItem('mmzara_orders', JSON.stringify(orders));
+                    }
+                }
+                localStorage.removeItem('mmzara_cart');
+            } catch (e) {}
+        })();
+    </script>
+</body>
+</html>
