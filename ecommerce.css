@@ -1233,6 +1233,15 @@ html[dir="rtl"] .cart-dialog {
     color: var(--color-primary);
 }
 
+.footer-paytr-logo {
+    display: block;
+    height: 22px;
+    width: auto;
+    max-width: 150px;
+    margin-bottom: 12px;
+    opacity: 0.95;
+}
+
 .payment-badges-row {
     display: flex;
     flex-wrap: wrap;
@@ -1632,6 +1641,13 @@ html[dir="rtl"] .cart-dialog {
 }
 
 /* PayTR iFrame Payment Container */
+.checkout-paytr-logo {
+    display: block;
+    height: 22px;
+    width: auto;
+    max-width: 140px;
+}
+
 .paytr-card-box {
     display: flex;
     flex-direction: column;
@@ -1652,7 +1668,7 @@ html[dir="rtl"] .cart-dialog {
 
 .paytr-iframe {
     width: 100%;
-    min-height: 580px;
+    min-height: 680px;
     border: 0;
     display: block;
 }

@@ -1231,19 +1231,24 @@
     // PayTR / iyzico Ready Checkout Modal
     // =========================================================================
     function loadPaytrIframeResizer() {
+        const runResize = () => {
+            if (typeof window.iFrameResize === 'function') {
+                window.iFrameResize({ log: false }, '#paytriframe');
+            }
+        };
         if (typeof window.iFrameResize === 'function') {
-            window.iFrameResize({}, '#paytriframe');
+            runResize();
             return;
         }
-        if (document.getElementById('paytr-resizer-script')) return;
+        const existing = document.getElementById('paytr-resizer-script');
+        if (existing) {
+            existing.addEventListener('load', runResize, { once: true });
+            return;
+        }
         const s = document.createElement('script');
         s.id = 'paytr-resizer-script';
         s.src = 'https://www.paytr.com/js/iframeResizer.min.js';
-        s.onload = () => {
-            if (typeof window.iFrameResize === 'function') {
-                window.iFrameResize({}, '#paytriframe');
-            }
-        };
+        s.onload = runResize;
         document.head.appendChild(s);
     }
 
@@ -1382,8 +1387,11 @@
                     ${
                         isCard
                             ? `<div class="paytr-card-box">
-                                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                                    <strong style="font-size:0.95rem;"><i class="fa-solid fa-shield-halved" style="color:var(--color-primary-dark);"></i> ${esc(tr.coPaytrInfoTitle)}</strong>
+                                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                        <img src="public/images/paytr-logo-color.svg" alt="PayTR" class="checkout-paytr-logo" width="130" height="22">
+                                        <strong style="font-size:0.9rem;color:var(--color-dark);">${esc(tr.coPaytrInfoTitle)}</strong>
+                                    </div>
                                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                                         <span class="pay-pill" style="background:var(--color-dark);color:#fff;">VISA</span>
                                         <span class="pay-pill" style="background:var(--color-dark);color:#fff;">MASTERCARD</span>
