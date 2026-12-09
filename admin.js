@@ -14,6 +14,7 @@
         products: [],
         orders: [],
         dirty: false,
+        editingProduct: null,
         filters: {
             search: '',
             category: 'all',
@@ -177,6 +178,23 @@
         });
     }
 
+    function getVariantDisabledSummary(p) {
+        const vs = p?.variantStock;
+        if (!vs || typeof vs !== 'object') return '';
+        const parts = [];
+        const mounts = (vs.disabledMounts || []).length;
+        const colors = (vs.disabledColors || []).length;
+        const locks = (vs.disabledLocks || []).length;
+        const opts = (vs.disabledOptions || []).length;
+        const fins = (vs.disabledFinishes || []).length;
+        if (mounts) parts.push(`${mounts} tip`);
+        if (colors) parts.push(`${colors} renk`);
+        if (locks) parts.push(`${locks} kilit`);
+        if (opts) parts.push(`${opts} seçenek`);
+        if (fins) parts.push(`${fins} kaplama`);
+        return parts.length ? `${parts.join(', ')} kapalı` : '';
+    }
+
     function renderProductsTable() {
         const tbody = document.getElementById('ad-products-tbody');
         if (!tbody) return;
@@ -192,11 +210,16 @@
                 const rozetCell = p.has3Step
                     ? `<input type="number" class="inline-price-input" data-inline-rozet="${esc(p.id)}" value="${Number(p.priceRozet || p.priceAyna)}" min="0">`
                     : `<span style="color:var(--ad-muted);">—</span>`;
+                const vsSummary = getVariantDisabledSummary(p);
+                const vsBadge = vsSummary
+                    ? `<br><button type="button" class="ad-vs-badge" data-edit-variants-pid="${esc(p.id)}" title="Seçenek stoklarını düzenle"><i class="fa-solid fa-sliders"></i> ${esc(vsSummary)}</button>`
+                    : '';
                 return `<tr>
                     <td><img class="ad-thumb" src="${esc(p.image || p.imageAyna || '')}" alt="" loading="lazy"></td>
                     <td>
                         <strong>${esc(p.name)}</strong><br>
                         <span style="font-size:0.75rem;color:var(--ad-muted);">${esc(p.code)}${p.rozetCode ? ' / ' + esc(p.rozetCode) : ''}</span>
+                        ${vsBadge}
                     </td>
                     <td>${esc(p.category)}</td>
                     <td>${esc(p.material)}</td>
@@ -211,6 +234,9 @@
                         <input type="checkbox" data-inline-stock="${esc(p.id)}" ${p.inStock !== false ? 'checked' : ''} aria-label="Stokta">
                     </td>
                     <td style="white-space:nowrap;">
+                        <button type="button" class="ad-btn" style="padding:5px 9px;" data-edit-variants-pid="${esc(p.id)}" title="Seçenek Stokları (Ayna/Renk/Kilit)">
+                            <i class="fa-solid fa-sliders"></i>
+                        </button>
                         <button type="button" class="ad-btn" style="padding:5px 9px;" data-edit-pid="${esc(p.id)}" title="Düzenle">
                             <i class="fa-solid fa-pen"></i>
                         </button>
@@ -354,10 +380,161 @@
         });
     }
 
-    function openProductDialog(pid = null) {
+    function renderVariantStockControls(p, has3Step) {
+        const wrap = document.getElementById('pf-variant-stock-wrap');
+        if (!wrap) return;
+
+        const vs = p?.variantStock || {};
+        const disabledMounts = new Set(vs.disabledMounts || []);
+        const disabledColors = new Set(vs.disabledColors || []);
+        const disabledLocks = new Set(vs.disabledLocks || []);
+        const disabledOptions = new Set(vs.disabledOptions || []);
+        const disabledFinishes = new Set(vs.disabledFinishes || []);
+
+        const makeChip = (group, value, label, isChecked, swatch = '') => `
+            <label class="vs-chip ${isChecked ? '' : 'is-off'}">
+                <input type="checkbox" data-vs-group="${esc(group)}" value="${esc(value)}" ${isChecked ? 'checked' : ''}>
+                ${swatch ? `<span class="vs-dot" style="background:${esc(swatch)};"></span>` : ''}
+                <span>${esc(label)}</span>
+            </label>`;
+
+        if (has3Step) {
+            const colors = state.catalog?.colors || [];
+            const rozetLabel = p?.rosetteType === 'kare' ? 'Rozetli (Kare)' : 'Rozetli (Yuvarlak)';
+            const locks = [
+                { id: 'oda', label: 'Oda (Anahtarlı)' },
+                { id: 'yale', label: 'Yale (Silindirli)' },
+                { id: 'wc', label: 'WC (Banyo)' },
+            ];
+
+            wrap.innerHTML = `
+                <div class="variant-stock-panel">
+                    <div class="vs-panel-title">
+                        <span><i class="fa-solid fa-sliders"></i> 3 Aşamalı Seçenek Stok Yönetimi</span>
+                        <span class="vs-panel-hint">İşaretli = Stokta / Açık · İşaretsiz = Stokta Yok (Kapalı)</span>
+                    </div>
+
+                    <div class="vs-group">
+                        <div class="vs-group-head">
+                            <span>1. Aşama — Ayna / Rozet</span>
+                        </div>
+                        <div class="vs-chip-grid">
+                            ${makeChip('mount', 'ayna', 'Aynalı', !disabledMounts.has('ayna'))}
+                            ${makeChip('mount', 'rozet', rozetLabel, !disabledMounts.has('rozet'))}
+                        </div>
+                    </div>
+
+                    <div class="vs-group">
+                        <div class="vs-group-head">
+                            <span>2. Aşama — Renk Seçenekleri (${colors.length} Renk)</span>
+                            <div class="vs-mini-actions">
+                                <button type="button" class="vs-mini-btn" data-vs-all="color:on">Tümünü Aç</button>
+                                <button type="button" class="vs-mini-btn" data-vs-all="color:off">Tümünü Kapat</button>
+                            </div>
+                        </div>
+                        <div class="vs-color-grid">
+                            ${colors.map((c) => makeChip('color', c.code, `${c.code} ${c.name}`, !disabledColors.has(c.code), c.swatch)).join('')}
+                        </div>
+                    </div>
+
+                    <div class="vs-group">
+                        <div class="vs-group-head">
+                            <span>3. Aşama — Kilit Tipi</span>
+                        </div>
+                        <div class="vs-chip-grid">
+                            ${locks.map((l) => makeChip('lock', l.id, l.label, !disabledLocks.has(l.id))).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        const opts = Array.isArray(p?.options) ? p.options : [];
+        const fins = Array.isArray(p?.finishOptions) ? p.finishOptions : [];
+
+        if (!opts.length && !fins.length) {
+            wrap.innerHTML = `
+                <div class="variant-stock-panel">
+                    <div class="vs-panel-title">
+                        <span><i class="fa-solid fa-sliders"></i> Seçenek Stok Yönetimi</span>
+                        <span class="vs-panel-hint">Bu ürünün alt varyant seçeneği yok; genel stok durumunu tablodaki Stok kutusundan yönetebilirsiniz.</span>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        wrap.innerHTML = `
+            <div class="variant-stock-panel">
+                <div class="vs-panel-title">
+                    <span><i class="fa-solid fa-sliders"></i> Seçenek Stok Yönetimi</span>
+                    <span class="vs-panel-hint">İşaretli = Stokta / Açık · İşaretsiz = Stokta Yok (Kapalı)</span>
+                </div>
+                ${
+                    opts.length
+                        ? `<div class="vs-group">
+                            <div class="vs-group-head">
+                                <span>Model / Ölçü Seçenekleri</span>
+                                <div class="vs-mini-actions">
+                                    <button type="button" class="vs-mini-btn" data-vs-all="option:on">Tümünü Aç</button>
+                                    <button type="button" class="vs-mini-btn" data-vs-all="option:off">Tümünü Kapat</button>
+                                </div>
+                            </div>
+                            <div class="vs-chip-grid">
+                                ${opts.map((o) => makeChip('option', o, o, !disabledOptions.has(o))).join('')}
+                            </div>
+                          </div>`
+                        : ''
+                }
+                ${
+                    fins.length
+                        ? `<div class="vs-group">
+                            <div class="vs-group-head">
+                                <span>Kaplama / Renk Seçenekleri</span>
+                                <div class="vs-mini-actions">
+                                    <button type="button" class="vs-mini-btn" data-vs-all="finish:on">Tümünü Aç</button>
+                                    <button type="button" class="vs-mini-btn" data-vs-all="finish:off">Tümünü Kapat</button>
+                                </div>
+                            </div>
+                            <div class="vs-chip-grid">
+                                ${fins.map((f) => makeChip('finish', f, f, !disabledFinishes.has(f))).join('')}
+                            </div>
+                          </div>`
+                        : ''
+                }
+            </div>`;
+    }
+
+    function collectVariantStockFromForm(has3Step) {
+        const wrap = document.getElementById('pf-variant-stock-wrap');
+        if (!wrap) return null;
+
+        const readDisabled = (group) =>
+            Array.from(wrap.querySelectorAll(`input[data-vs-group="${group}"]`))
+                .filter((cb) => !cb.checked)
+                .map((cb) => cb.value);
+
+        const vs = {};
+        if (has3Step) {
+            const mounts = readDisabled('mount');
+            const colors = readDisabled('color');
+            const locks = readDisabled('lock');
+            if (mounts.length) vs.disabledMounts = mounts;
+            if (colors.length) vs.disabledColors = colors;
+            if (locks.length) vs.disabledLocks = locks;
+        } else {
+            const opts = readDisabled('option');
+            const fins = readDisabled('finish');
+            if (opts.length) vs.disabledOptions = opts;
+            if (fins.length) vs.disabledFinishes = fins;
+        }
+        return Object.keys(vs).length ? vs : null;
+    }
+
+    function openProductDialog(pid = null, focusVariants = false) {
         const dlg = document.getElementById('ad-product-dialog');
         const title = document.getElementById('ad-dialog-title');
         const p = pid ? state.products.find((x) => x.id === pid) : null;
+        state.editingProduct = p;
 
         title.textContent = p ? `Düzenle: ${p.name}` : 'Yeni Ürün Ekle';
         document.getElementById('pf-id').value = p ? p.id : '';
@@ -375,8 +552,14 @@
         document.getElementById('pf-img-ayna').value = p ? (p.imageAyna || p.image || '') : 'public/images/product_1.jpg';
         document.getElementById('pf-img-rozet').value = p ? (p.imageRozet || p.image || '') : 'public/images/rosette.jpg';
         document.getElementById('pf-desc').value = p ? (p.description || '') : '';
+        renderVariantStockControls(p, p ? !!p.has3Step : true);
 
         if (dlg && !dlg.open) dlg.showModal();
+        if (focusVariants) {
+            requestAnimationFrame(() => {
+                document.getElementById('pf-variant-stock-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        }
     }
 
     function loadSettingsInputs() {
@@ -464,9 +647,12 @@
         });
 
         document.getElementById('ad-products-tbody')?.addEventListener('click', (e) => {
+            const varBtn = e.target.closest('[data-edit-variants-pid]');
             const editBtn = e.target.closest('[data-edit-pid]');
             const delBtn = e.target.closest('[data-del-pid]');
-            if (editBtn) {
+            if (varBtn) {
+                openProductDialog(varBtn.dataset.editVariantsPid, true);
+            } else if (editBtn) {
                 openProductDialog(editBtn.dataset.editPid);
             } else if (delBtn) {
                 const id = delBtn.dataset.delPid;
@@ -527,6 +713,28 @@
         // Add / Save product form
         document.getElementById('btn-add-product')?.addEventListener('click', () => openProductDialog(null));
 
+        document.getElementById('pf-has3step')?.addEventListener('change', (e) => {
+            renderVariantStockControls(state.editingProduct, e.target.value === 'true');
+        });
+
+        document.getElementById('pf-variant-stock-wrap')?.addEventListener('change', (e) => {
+            const cb = e.target.closest('input[data-vs-group]');
+            if (cb) {
+                cb.closest('.vs-chip')?.classList.toggle('is-off', !cb.checked);
+            }
+        });
+
+        document.getElementById('pf-variant-stock-wrap')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-vs-all]');
+            if (!btn) return;
+            const [group, mode] = btn.dataset.vsAll.split(':');
+            const checked = mode === 'on';
+            document.querySelectorAll(`#pf-variant-stock-wrap input[data-vs-group="${group}"]`).forEach((cb) => {
+                cb.checked = checked;
+                cb.closest('.vs-chip')?.classList.toggle('is-off', !checked);
+            });
+        });
+
         document.getElementById('pf-file-ayna')?.addEventListener('change', async (e) => {
             const f = e.target.files?.[0];
             if (f) document.getElementById('pf-img-ayna').value = await compressImageFileToDataUrl(f);
@@ -539,14 +747,17 @@
         document.getElementById('ad-product-form')?.addEventListener('submit', (e) => {
             e.preventDefault();
             const existingId = document.getElementById('pf-id').value;
+            const prev = existingId ? state.products.find((x) => x.id === existingId) : null;
             const has3 = document.getElementById('pf-has3step').value === 'true';
             const imgA = document.getElementById('pf-img-ayna').value.trim();
             const imgR = document.getElementById('pf-img-rozet').value.trim();
+            const newName = document.getElementById('pf-name').value.trim();
+            const variantStock = collectVariantStockFromForm(has3);
             const obj = {
                 id: existingId || 'custom-' + Date.now(),
-                name: document.getElementById('pf-name').value.trim(),
-                nameEn: document.getElementById('pf-name').value.trim(),
-                nameAr: document.getElementById('pf-name').value.trim(),
+                name: newName,
+                nameEn: prev && prev.name === newName && prev.nameEn ? prev.nameEn : newName,
+                nameAr: prev && prev.name === newName && prev.nameAr ? prev.nameAr : newName,
                 model: document.getElementById('pf-model').value.trim(),
                 code: document.getElementById('pf-code').value.trim(),
                 rozetCode: document.getElementById('pf-rozet-code').value.trim(),
@@ -557,18 +768,24 @@
                 showPrice: document.getElementById('pf-show-price').value === 'true',
                 priceAyna: Number(document.getElementById('pf-price-ayna').value) || 0,
                 priceRozet: Number(document.getElementById('pf-price-rozet').value) || Number(document.getElementById('pf-price-ayna').value) || 0,
-                wcExtra: 30,
+                wcExtra: prev?.wcExtra ?? 30,
                 image: imgA || 'public/images/product_1.jpg',
                 imageAyna: imgA || 'public/images/product_1.jpg',
                 imageRozet: imgR || imgA || 'public/images/rosette.jpg',
                 description: document.getElementById('pf-desc').value.trim(),
-                inStock: true,
+                inStock: prev ? prev.inStock !== false : true,
             };
 
             if (existingId) {
                 const idx = state.products.findIndex((x) => x.id === existingId);
-                if (idx !== -1) state.products[idx] = { ...state.products[idx], ...obj };
+                if (idx !== -1) {
+                    const merged = { ...state.products[idx], ...obj };
+                    if (variantStock) merged.variantStock = variantStock;
+                    else delete merged.variantStock;
+                    state.products[idx] = merged;
+                }
             } else {
+                if (variantStock) obj.variantStock = variantStock;
                 state.products.unshift(obj);
             }
 

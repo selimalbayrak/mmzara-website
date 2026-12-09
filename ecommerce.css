@@ -806,6 +806,33 @@ dialog::backdrop {
     box-shadow: 0 0 0 1px var(--color-primary);
 }
 
+.step-choice-btn.is-unavailable,
+.step-choice-btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+    background: #f6f6f6;
+    border-style: dashed;
+    border-color: rgba(0, 0, 0, 0.16);
+    box-shadow: none;
+}
+
+.step-choice-btn.is-unavailable:hover,
+.step-choice-btn:disabled:hover {
+    border-color: rgba(0, 0, 0, 0.16);
+}
+
+.step-choice-btn.is-unavailable > span:first-child {
+    text-decoration: line-through;
+}
+
+.variant-oos-tag {
+    display: block;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #b91c1c;
+    margin-top: 2px;
+}
+
 /* 12-Color Swatch Grid */
 .color-swatch-grid {
     display: grid;
@@ -838,6 +865,25 @@ dialog::backdrop {
     border-color: var(--color-primary);
     background: var(--color-primary-alpha);
     box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.color-swatch-btn.is-unavailable,
+.color-swatch-btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+    background: #f6f6f6;
+    border-style: dashed;
+    border-color: rgba(0, 0, 0, 0.16);
+    box-shadow: none;
+}
+
+.color-swatch-btn.is-unavailable:hover,
+.color-swatch-btn:disabled:hover {
+    border-color: rgba(0, 0, 0, 0.16);
+}
+
+.color-swatch-btn.is-unavailable .color-chip-name {
+    text-decoration: line-through;
 }
 
 .color-chip-circle {

@@ -814,18 +814,22 @@
             return;
         }
 
-        const previewColors = state.colors.slice(0, 6);
         grid.innerHTML = shown
             .map((p) => {
                 const imgSrc = getCardImage(p);
                 const dispPrice = state.filters.category === 'handles-rozet' && p.priceRozet ? p.priceRozet : p.priceAyna;
                 const displayCode = state.filters.category === 'handles-rozet' && p.rozetCode ? p.rozetCode : p.code;
                 const isPriced = !!p.showPrice;
+                const outOfStock = !hasAnyAvailableSelection(p);
+                const availColors = p.has3Step ? state.colors.filter((c) => isColorAvailable(p, c.code)) : [];
+                const previewColors = availColors.slice(0, 6);
                 const swatchHtml = p.has3Step
-                    ? `<div class="ecom-swatch-strip">
-                        ${previewColors.map((c) => `<span class="mini-swatch-dot" style="background:${esc(c.swatch)};"></span>`).join('')}
-                        <span class="swatch-more-label">${esc(tr.moreColors(Math.max(0, state.colors.length - previewColors.length)))}</span>
-                      </div>`
+                    ? (availColors.length
+                        ? `<div class="ecom-swatch-strip">
+                            ${previewColors.map((c) => `<span class="mini-swatch-dot" style="background:${esc(c.swatch)};"></span>`).join('')}
+                            <span class="swatch-more-label">${esc(tr.moreColors(Math.max(0, availColors.length - previewColors.length)))}</span>
+                          </div>`
+                        : `<div class="ecom-swatch-strip"><span class="swatch-more-label" style="color:#b91c1c;">${esc(tr.outOfStock)}</span></div>`)
                     : `<div class="ecom-swatch-strip"><span class="swatch-more-label">${esc((p.options || []).slice(0, 3).join(' · '))}</span></div>`;
 
                 const priceHtml = isPriced
@@ -853,9 +857,9 @@
                         ${swatchHtml}
                         <div class="ecom-card-footer">
                             ${priceHtml}
-                            <button type="button" class="ecom-select-btn ${isPriced ? 'btn-gold-card' : ''}" data-open-pid="${esc(p.id)}" ${p.inStock === false ? 'disabled' : ''}>
+                            <button type="button" class="ecom-select-btn ${isPriced ? 'btn-gold-card' : ''}" data-open-pid="${esc(p.id)}" ${outOfStock ? 'disabled' : ''}>
                                 <i class="fa-solid ${isPriced ? 'fa-cart-plus' : 'fa-sliders'}" aria-hidden="true"></i>
-                                <span>${p.inStock === false ? esc(tr.outOfStock) : esc(btnText)}</span>
+                                <span>${outOfStock ? esc(tr.outOfStock) : esc(btnText)}</span>
                             </button>
                         </div>
                     </div>
@@ -930,16 +934,71 @@
         return { sku, imgSrc, variantText, dims };
     }
 
+    function isMountAvailable(p, mountId) {
+        return !(p?.variantStock?.disabledMounts || []).includes(mountId);
+    }
+
+    function isColorAvailable(p, colorCode) {
+        return !(p?.variantStock?.disabledColors || []).includes(colorCode);
+    }
+
+    function isLockAvailable(p, lockId) {
+        return !(p?.variantStock?.disabledLocks || []).includes(lockId);
+    }
+
+    function isOptionAvailable(p, opt) {
+        return !(p?.variantStock?.disabledOptions || []).includes(opt);
+    }
+
+    function isFinishAvailable(p, fin) {
+        return !(p?.variantStock?.disabledFinishes || []).includes(fin);
+    }
+
+    function hasAnyAvailableSelection(p) {
+        if (!p || p.inStock === false) return false;
+        if (p.has3Step) {
+            const hasMount = isMountAvailable(p, 'ayna') || isMountAvailable(p, 'rozet');
+            const hasColor = state.colors.some((c) => isColorAvailable(p, c.code));
+            const hasLock = ['oda', 'yale', 'wc'].some((l) => isLockAvailable(p, l));
+            return hasMount && hasColor && hasLock;
+        }
+        if (p.options?.length && !p.options.some((o) => isOptionAvailable(p, o))) return false;
+        if (p.finishOptions?.length && !p.finishOptions.some((f) => isFinishAvailable(p, f))) return false;
+        return true;
+    }
+
+    function isCurrentSelectionAvailable(p) {
+        if (!p || p.inStock === false) return false;
+        if (p.has3Step) {
+            return (
+                isMountAvailable(p, state.modalSel.mountType) &&
+                isColorAvailable(p, state.modalSel.colorCode) &&
+                isLockAvailable(p, state.modalSel.lockType)
+            );
+        }
+        if (p.options?.length && !isOptionAvailable(p, state.modalSel.option)) return false;
+        if (p.finishOptions?.length && !isFinishAvailable(p, state.modalSel.finish)) return false;
+        return true;
+    }
+
     function openProductModal(pid) {
         const p = state.products.find((item) => item.id === pid);
         if (!p) return;
         state.activeProduct = p;
+
+        const preferRozet = state.filters.category === 'handles-rozet' && p.imageRozet && isMountAvailable(p, 'rozet');
+        const firstMount = preferRozet ? 'rozet' : (isMountAvailable(p, 'ayna') ? 'ayna' : (isMountAvailable(p, 'rozet') ? 'rozet' : 'ayna'));
+        const firstColor = (state.colors.find((c) => isColorAvailable(p, c.code)) || state.colors[0])?.code || 'C1';
+        const firstLock = ['oda', 'yale', 'wc'].find((l) => isLockAvailable(p, l)) || 'oda';
+        const firstOpt = (p.options && (p.options.find((o) => isOptionAvailable(p, o)) || p.options[0])) || '';
+        const firstFin = (p.finishOptions && (p.finishOptions.find((f) => isFinishAvailable(p, f)) || p.finishOptions[0])) || '';
+
         state.modalSel = {
-            mountType: state.filters.category === 'handles-rozet' && p.imageRozet ? 'rozet' : 'ayna',
-            colorCode: state.colors[0]?.code || 'C1',
-            lockType: 'oda',
-            option: (p.options && p.options[0]) || '',
-            finish: (p.finishOptions && p.finishOptions[0]) || '',
+            mountType: firstMount,
+            colorCode: firstColor,
+            lockType: firstLock,
+            option: firstOpt,
+            finish: firstFin,
             qty: 1,
         };
         renderProductModal();
@@ -962,6 +1021,10 @@
         const selColor = state.colors.find((c) => c.code === state.modalSel.colorCode) || state.colors[0];
         const { sku, imgSrc, variantText, dims } = getCurrentSelectionSummary(p);
         const lockTypes = getLockTypes();
+        const selectionAvailable = isCurrentSelectionAvailable(p);
+
+        const aynaAvail = isMountAvailable(p, 'ayna');
+        const rozetAvail = isMountAvailable(p, 'rozet');
 
         const stepsHtml = p.has3Step
             ? `
@@ -971,13 +1034,13 @@
                     <span>${esc(tr.step1Mount)}</span>
                 </div>
                 <div class="step-choice-grid">
-                    <button type="button" class="step-choice-btn ${state.modalSel.mountType === 'ayna' ? 'active' : ''}" data-pm-mount="ayna">
+                    <button type="button" class="step-choice-btn ${state.modalSel.mountType === 'ayna' && aynaAvail ? 'active' : ''} ${aynaAvail ? '' : 'is-unavailable'}" data-pm-mount="ayna" ${aynaAvail ? '' : 'disabled aria-disabled="true"'}>
                         <span>${esc(tr.mountAyna)}</span>
-                        ${isPriced ? `<small>${formatTRY(p.priceAyna)}</small>` : ''}
+                        ${aynaAvail ? (isPriced ? `<small>${formatTRY(p.priceAyna)}</small>` : '') : `<small class="variant-oos-tag">${esc(tr.outOfStock)}</small>`}
                     </button>
-                    <button type="button" class="step-choice-btn ${state.modalSel.mountType === 'rozet' ? 'active' : ''}" data-pm-mount="rozet">
+                    <button type="button" class="step-choice-btn ${state.modalSel.mountType === 'rozet' && rozetAvail ? 'active' : ''} ${rozetAvail ? '' : 'is-unavailable'}" data-pm-mount="rozet" ${rozetAvail ? '' : 'disabled aria-disabled="true"'}>
                         <span>${esc(tr.mountRozet(p.rosetteType === 'kare'))}</span>
-                        ${isPriced ? `<small>${formatTRY(p.priceRozet || p.priceAyna)}</small>` : ''}
+                        ${rozetAvail ? (isPriced ? `<small>${formatTRY(p.priceRozet || p.priceAyna)}</small>` : '') : `<small class="variant-oos-tag">${esc(tr.outOfStock)}</small>`}
                     </button>
                 </div>
             </div>
@@ -989,12 +1052,16 @@
                 </div>
                 <div class="color-swatch-grid">
                     ${state.colors
-                        .map(
-                            (c) => `<button type="button" class="color-swatch-btn ${state.modalSel.colorCode === c.code ? 'active' : ''}" data-pm-color="${esc(c.code)}">
+                        .map((c) => {
+                            const avail = isColorAvailable(p, c.code);
+                            return `<button type="button" class="color-swatch-btn ${state.modalSel.colorCode === c.code && avail ? 'active' : ''} ${avail ? '' : 'is-unavailable'}" data-pm-color="${esc(c.code)}" ${avail ? '' : 'disabled aria-disabled="true"'}>
                                 <span class="color-chip-circle" style="background:${esc(c.swatch)};"></span>
-                                <span class="color-chip-text">${esc(c.code)} ${esc(trColorName(c))}</span>
-                            </button>`
-                        )
+                                <span class="color-chip-text">
+                                    <span class="color-chip-name">${esc(c.code)} ${esc(trColorName(c))}</span>
+                                    ${avail ? '' : `<span class="variant-oos-tag">${esc(tr.outOfStock)}</span>`}
+                                </span>
+                            </button>`;
+                        })
                         .join('')}
                 </div>
             </div>
@@ -1007,10 +1074,11 @@
                 <div class="step-choice-grid">
                     ${lockTypes
                         .map((l) => {
+                            const avail = isLockAvailable(p, l.id);
                             const extraLabel = l.id === 'wc' ? `+${formatTRY(p.wcExtra ?? 30)}` : tr.included;
-                            return `<button type="button" class="step-choice-btn ${state.modalSel.lockType === l.id ? 'active' : ''}" data-pm-lock="${l.id}">
+                            return `<button type="button" class="step-choice-btn ${state.modalSel.lockType === l.id && avail ? 'active' : ''} ${avail ? '' : 'is-unavailable'}" data-pm-lock="${l.id}" ${avail ? '' : 'disabled aria-disabled="true"'}>
                                 <span>${esc(l.label)}</span>
-                                ${isPriced ? `<small>${esc(extraLabel)}</small>` : ''}
+                                ${avail ? (isPriced ? `<small>${esc(extraLabel)}</small>` : '') : `<small class="variant-oos-tag">${esc(tr.outOfStock)}</small>`}
                             </button>`;
                         })
                         .join('')}
@@ -1026,11 +1094,13 @@
                         </div>
                         <div class="step-choice-grid">
                             ${p.options
-                                .map(
-                                    (opt) => `<button type="button" class="step-choice-btn ${state.modalSel.option === opt ? 'active' : ''}" data-pm-opt="${esc(opt)}">
+                                .map((opt) => {
+                                    const avail = isOptionAvailable(p, opt);
+                                    return `<button type="button" class="step-choice-btn ${state.modalSel.option === opt && avail ? 'active' : ''} ${avail ? '' : 'is-unavailable'}" data-pm-opt="${esc(opt)}" ${avail ? '' : 'disabled aria-disabled="true"'}>
                                         <span>${esc(opt)}</span>
-                                    </button>`
-                                )
+                                        ${avail ? '' : `<small class="variant-oos-tag">${esc(tr.outOfStock)}</small>`}
+                                    </button>`;
+                                })
                                 .join('')}
                         </div>
                       </div>`
@@ -1045,11 +1115,13 @@
                         </div>
                         <div class="step-choice-grid">
                             ${p.finishOptions
-                                .map(
-                                    (fin) => `<button type="button" class="step-choice-btn ${state.modalSel.finish === fin ? 'active' : ''}" data-pm-fin="${esc(fin)}">
+                                .map((fin) => {
+                                    const avail = isFinishAvailable(p, fin);
+                                    return `<button type="button" class="step-choice-btn ${state.modalSel.finish === fin && avail ? 'active' : ''} ${avail ? '' : 'is-unavailable'}" data-pm-fin="${esc(fin)}" ${avail ? '' : 'disabled aria-disabled="true"'}>
                                         <span>${esc(fin)}</span>
-                                    </button>`
-                                )
+                                        ${avail ? '' : `<small class="variant-oos-tag">${esc(tr.outOfStock)}</small>`}
+                                    </button>`;
+                                })
                                 .join('')}
                         </div>
                       </div>`
@@ -1072,9 +1144,13 @@
                </div>`;
 
         const ctaHtml = isPriced
-            ? `<button type="button" class="btn btn-primary" id="pm-add-cart-btn" style="flex:1;">
-                <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> ${esc(tr.addToCartBtn)}
-               </button>`
+            ? (selectionAvailable
+                ? `<button type="button" class="btn btn-primary" id="pm-add-cart-btn" style="flex:1;">
+                    <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> ${esc(tr.addToCartBtn)}
+                   </button>`
+                : `<button type="button" class="btn btn-primary" id="pm-add-cart-btn" style="flex:1;opacity:0.55;cursor:not-allowed;" disabled>
+                    <i class="fa-solid fa-ban" aria-hidden="true"></i> ${esc(tr.outOfStock)}
+                   </button>`)
             : `<a href="${mailtoHref}" class="btn btn-primary" style="flex:1;text-align:center;">
                 <i class="fa-regular fa-envelope" aria-hidden="true"></i> ${esc(tr.emailQuoteBtn)}
                </a>`;
@@ -1108,7 +1184,9 @@
                 </div>
 
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:var(--color-light-muted);">
-                    <span><i class="fa-solid fa-check" style="color:#16a34a;"></i> ${esc(tr.inStockBadge)}</span>
+                    ${selectionAvailable
+                        ? `<span><i class="fa-solid fa-check" style="color:#16a34a;"></i> ${esc(tr.inStockBadge)}</span>`
+                        : `<span style="color:#b91c1c;font-weight:600;"><i class="fa-solid fa-circle-xmark"></i> ${esc(tr.outOfStock)}</span>`}
                     <a href="${formHref}" id="pm-wholesale-link" style="color:var(--color-primary-dark);font-weight:600;text-decoration:underline;">
                         ${esc(isPriced ? tr.wholesaleLink : tr.formQuoteLink)}
                     </a>
@@ -1119,7 +1197,7 @@
 
     function addConfiguredToCart() {
         const p = state.activeProduct;
-        if (!p || !p.showPrice) return;
+        if (!p || !p.showPrice || !isCurrentSelectionAvailable(p)) return;
 
         const { sku, imgSrc, variantText } = getCurrentSelectionSummary(p);
         const unitPrice = computeModalUnitPrice(p);
@@ -1712,32 +1790,38 @@
         });
 
         document.getElementById('pm-body')?.addEventListener('click', (e) => {
+            const p = state.activeProduct;
             const mBtn = e.target.closest('[data-pm-mount]');
             if (mBtn) {
+                if (mBtn.disabled || !isMountAvailable(p, mBtn.dataset.pmMount)) return;
                 state.modalSel.mountType = mBtn.dataset.pmMount;
                 renderProductModal();
                 return;
             }
             const cBtn = e.target.closest('[data-pm-color]');
             if (cBtn) {
+                if (cBtn.disabled || !isColorAvailable(p, cBtn.dataset.pmColor)) return;
                 state.modalSel.colorCode = cBtn.dataset.pmColor;
                 renderProductModal();
                 return;
             }
             const lBtn = e.target.closest('[data-pm-lock]');
             if (lBtn) {
+                if (lBtn.disabled || !isLockAvailable(p, lBtn.dataset.pmLock)) return;
                 state.modalSel.lockType = lBtn.dataset.pmLock;
                 renderProductModal();
                 return;
             }
             const oBtn = e.target.closest('[data-pm-opt]');
             if (oBtn) {
+                if (oBtn.disabled || !isOptionAvailable(p, oBtn.dataset.pmOpt)) return;
                 state.modalSel.option = oBtn.dataset.pmOpt;
                 renderProductModal();
                 return;
             }
             const fBtn = e.target.closest('[data-pm-fin]');
             if (fBtn) {
+                if (fBtn.disabled || !isFinishAvailable(p, fBtn.dataset.pmFin)) return;
                 state.modalSel.finish = fBtn.dataset.pmFin;
                 renderProductModal();
                 return;
