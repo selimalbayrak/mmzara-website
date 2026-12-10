@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-10",
   "currency": "TRY",
   "vatRate": 0.2,
-  "freeShippingThreshold": 2500,
+  "freeShippingThreshold": 1000,
   "shippingFee": 120,
   "colors": [
     {
@@ -3797,21 +3797,53 @@
   ],
   "siteContent": {
     "announcement": "",
-    "heroTitleTr": "Kapı Kolu, Kilit & Menteşe",
-    "heroTitleEn": "Door Handles, Locks & Hinges",
-    "heroTitleAr": "مقابض وأقفال ومفصلات الأبواب",
-    "featuredProductId": "troy-brawo",
-    "showFeaturedCard": true,
-    "aboutTitle": "Kapı Donanımında Geniş Yelpaze ve Yüksek Kapasite",
-    "aboutP1": "MMZARA Metal olarak, 2006 yılından gelen köklü üretim tecrübemizle kapı kolu ve donanımları üretiminde estetik, malzeme çeşitliliği ve teknolojiyi bir araya getiriyoruz. Modern üretim tesislerimizde alüminyum, zamak (çinko alaşım) ve paslanmaz çelik kapı kollarının yanı sıra yüksek mukavemetli menteşe, kilit sistemleri, mobilya kulpları ve yapı kimyasalları sunuyoruz.",
-    "aboutP2": "Hem bireysel müşterilerimiz için 3 aşamalı renk/kilit seçimiyle hızlı online sipariş ve teklif imkânı hem de toplu projeler için doğrudan üretici fiyatları sunuyoruz.",
+    "collectionsTitle": "Ürün Gruplarımız & Online Mağaza",
     "collectionsSub": "150+ kapı kolu, menteşe, kilit, mobilya kulpu ve yapı kimyasalı modelini ayrı ürün kataloğumuzda hammadde ve 3 aşamalı seçeneklerle inceleyebilirsiniz.",
     "productsTitle": "Tüm Ürünler & Donanım Kataloğu",
     "productsSub": "Tüm modellerde Aynalı / Rozetli, 12 renk seçeneği (Mat Siyah ve İnox Boyalı dahil) ve Oda / Yale / WC seçeneklerini inceleyin.",
-    "phone": "+90 539 786 35 41",
-    "email": "info@mmzara.com",
-    "address": "Osmangazi Mah. Küçük Ayazma Cad. No: 52 A Esenyurt / İstanbul",
-    "hours": "Çalışma Saatleri: Pzt–Cmt 08:30 – 18:00",
-    "instagram": "https://www.instagram.com/mmzarametal/"
+    "homeCategories": [
+      {
+        "cat": "handles",
+        "title": "Kapı Kolları",
+        "desc": "Alüminyum, Zamak ve Paslanmaz çelik serilerde Aynalı/Rozetli ve Oda/Yale/WC seçenekleri.",
+        "image": "public/images/catalog/troy/pozanti-ayna.jpg",
+        "visible": true
+      },
+      {
+        "cat": "hinges",
+        "title": "Menteşe Çeşitleri",
+        "desc": "Cumbalı, okka, yönsüz, pomel, kelebek ve kuyruklu alüminyum & çelik menteşeler.",
+        "image": "public/images/catalog/hinges/2004.jpg",
+        "visible": true
+      },
+      {
+        "cat": "locks",
+        "title": "Kilit & Barel Sistemleri",
+        "desc": "40/45mm gömme kapı kilitleri, pirinç güvenlik barelleri ve elektrikli otomatlar.",
+        "image": "public/images/catalog/locks/ym-604.jpg",
+        "visible": true
+      },
+      {
+        "cat": "knobs",
+        "title": "Mobilya Kulpları",
+        "desc": "96mm'den 512mm'ye kadar Krom, İnox ve Mat Siyah alüminyum mobilya kulpları.",
+        "image": "public/images/catalog/knobs/4025.jpg",
+        "visible": true
+      },
+      {
+        "cat": "chemicals",
+        "title": "Boya & Yapı Kimyasalları",
+        "desc": "Sprey boyalar, endüstriyel tinerler, hızlı yapıştırıcılar, silikon ve köpükler.",
+        "image": "public/images/catalog/chemicals/rex-akrilik-400.jpg",
+        "visible": false
+      }
+    ],
+    "featuredProducts": [
+      {
+        "productId": "troy-brawo",
+        "badge": "",
+        "customDesc": ""
+      }
+    ]
   }
 }
