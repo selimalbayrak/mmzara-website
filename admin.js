@@ -13,12 +13,33 @@
     const ADMIN_AUTH_URL = 'https://mmzara-paytr.mmzara.workers.dev/api/admin/login';
     const FALLBACK_PASS_HASH = '988ab381875918f6c9c8810128e0be75070229b305e701fe31d55cad92367dad';
 
+    const DEFAULT_SITE_CONTENT = {
+        announcement: '',
+        heroTitleTr: 'Kapı Kolu, Kilit & Menteşe',
+        heroTitleEn: 'Door Handles, Locks & Hinges',
+        heroTitleAr: 'مقابض وأقفال ومفصلات الأبواب',
+        featuredProductId: 'troy-brawo',
+        showFeaturedCard: true,
+        aboutTitle: 'Kapı Donanımında Geniş Yelpaze ve Yüksek Kapasite',
+        aboutP1: 'MMZARA Metal olarak, 2006 yılından gelen köklü üretim tecrübemizle kapı kolu ve donanımları üretiminde estetik, malzeme çeşitliliği ve teknolojiyi bir araya getiriyoruz. Modern üretim tesislerimizde alüminyum, zamak (çinko alaşım) ve paslanmaz çelik kapı kollarının yanı sıra yüksek mukavemetli menteşe, kilit sistemleri, mobilya kulpları ve yapı kimyasalları sunuyoruz.',
+        aboutP2: 'Hem bireysel müşterilerimiz için 3 aşamalı renk/kilit seçimiyle hızlı online sipariş ve teklif imkânı hem de toplu projeler için doğrudan üretici fiyatları sunuyoruz.',
+        collectionsSub: '150+ kapı kolu, menteşe, kilit, mobilya kulpu ve yapı kimyasalı modelini ayrı ürün kataloğumuzda hammadde ve 3 aşamalı seçeneklerle inceleyebilirsiniz.',
+        productsTitle: 'Tüm Ürünler & Donanım Kataloğu',
+        productsSub: 'Tüm modellerde Aynalı / Rozetli, 12 renk seçeneği (Mat Siyah ve İnox Boyalı dahil) ve Oda / Yale / WC seçeneklerini inceleyin.',
+        phone: '+90 539 786 35 41',
+        email: 'info@mmzara.com',
+        address: 'Osmangazi Mah. Küçük Ayazma Cad. No: 52 A Esenyurt / İstanbul',
+        hours: 'Çalışma Saatleri: Pzt–Cmt 08:30 – 18:00',
+        instagram: 'https://www.instagram.com/mmzarametal/',
+    };
+
     const state = {
         catalog: null,
         products: [],
         orders: [],
         dirty: false,
         editingProduct: null,
+        selectedIds: new Set(),
         filters: {
             search: '',
             category: 'all',
@@ -126,6 +147,7 @@
         loadOrders();
         populateFilterOptions();
         loadSettingsInputs();
+        loadPagesEditorInputs();
         renderKPIs();
         renderProductsTable();
         renderOrdersTable();
@@ -214,18 +236,39 @@
         return parts.length ? `${parts.join(', ')} kapalı` : '';
     }
 
+    function updateBulkSelectionUI() {
+        const count = state.selectedIds.size;
+        const selOpt = document.getElementById('bulk-scope-selected');
+        if (selOpt) selOpt.textContent = `Seçili Ürünler (${count})`;
+
+        const clearBtn = document.getElementById('btn-clear-selection');
+        const badge = document.getElementById('selected-count-badge');
+        if (badge) badge.textContent = String(count);
+        if (clearBtn) clearBtn.style.display = count > 0 ? 'inline-flex' : 'none';
+
+        const selectAll = document.getElementById('ad-select-all');
+        if (selectAll) {
+            const visible = getFilteredProducts();
+            const checkedVisible = visible.filter((p) => state.selectedIds.has(p.id)).length;
+            selectAll.checked = visible.length > 0 && checkedVisible === visible.length;
+            selectAll.indeterminate = checkedVisible > 0 && checkedVisible < visible.length;
+        }
+    }
+
     function renderProductsTable() {
         const tbody = document.getElementById('ad-products-tbody');
         if (!tbody) return;
         const list = getFilteredProducts();
 
         if (!list.length) {
-            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--ad-muted);">Eşleşen ürün bulunamadı.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--ad-muted);">Eşleşen ürün bulunamadı.</td></tr>`;
+            updateBulkSelectionUI();
             return;
         }
 
         tbody.innerHTML = list
             .map((p) => {
+                const isSel = state.selectedIds.has(p.id);
                 const rozetCell = p.has3Step
                     ? `<input type="number" class="inline-price-input" data-inline-rozet="${esc(p.id)}" value="${Number(p.priceRozet || p.priceAyna)}" min="0">`
                     : `<span style="color:var(--ad-muted);">—</span>`;
@@ -233,7 +276,10 @@
                 const vsBadge = vsSummary
                     ? `<br><button type="button" class="ad-vs-badge" data-edit-variants-pid="${esc(p.id)}" title="Seçenek stoklarını düzenle"><i class="fa-solid fa-sliders"></i> ${esc(vsSummary)}</button>`
                     : '';
-                return `<tr>
+                return `<tr class="${isSel ? 'is-selected' : ''}">
+                    <td>
+                        <input type="checkbox" data-select-pid="${esc(p.id)}" ${isSel ? 'checked' : ''} aria-label="${esc(p.name)} seç">
+                    </td>
                     <td><img class="ad-thumb" src="${esc(p.image || p.imageAyna || '')}" alt="" loading="lazy"></td>
                     <td>
                         <strong>${esc(p.name)}</strong><br>
@@ -266,6 +312,7 @@
                 </tr>`;
             })
             .join('');
+        updateBulkSelectionUI();
     }
 
     function renderOrdersTable() {
@@ -591,6 +638,93 @@
         }
     }
 
+    function loadPagesEditorInputs() {
+        if (!state.catalog) return;
+        const sc = { ...DEFAULT_SITE_CONTENT, ...(state.catalog.siteContent || {}) };
+        const setVal = (id, v) => {
+            const el = document.getElementById(id);
+            if (el) el.value = v ?? '';
+        };
+        setVal('sc-announcement', sc.announcement);
+        setVal('sc-hero-title-tr', sc.heroTitleTr);
+        setVal('sc-hero-title-en', sc.heroTitleEn);
+        setVal('sc-hero-title-ar', sc.heroTitleAr);
+        setVal('sc-about-title', sc.aboutTitle);
+        setVal('sc-about-p1', sc.aboutP1);
+        setVal('sc-about-p2', sc.aboutP2);
+        setVal('sc-collections-sub', sc.collectionsSub);
+        setVal('sc-products-title', sc.productsTitle);
+        setVal('sc-products-sub', sc.productsSub);
+        setVal('sc-free-ship', state.catalog.freeShippingThreshold ?? 2500);
+        setVal('sc-ship-fee', state.catalog.shippingFee ?? 120);
+        setVal('sc-phone', sc.phone);
+        setVal('sc-email', sc.email);
+        setVal('sc-address', sc.address);
+        setVal('sc-hours', sc.hours);
+        setVal('sc-instagram', sc.instagram);
+
+        const showFeat = document.getElementById('sc-show-featured');
+        if (showFeat) showFeat.checked = sc.showFeaturedCard !== false;
+
+        const featSel = document.getElementById('sc-featured-pid');
+        if (featSel) {
+            const currentId = sc.featuredProductId || 'troy-brawo';
+            featSel.innerHTML = state.products
+                .map((p) => {
+                    const priceNote = p.showPrice ? `[Fiyatlı: ${Number(p.priceAyna || 0)} ₺]` : '[Teklif Al]';
+                    return `<option value="${esc(p.id)}" ${p.id === currentId ? 'selected' : ''}>${esc(p.name)} (${esc(p.code)}) ${esc(priceNote)}</option>`;
+                })
+                .join('');
+        }
+
+        const sumEl = document.getElementById('sc-sync-summary');
+        if (sumEl) {
+            const counts = {
+                handles: state.products.filter((p) => p.category === 'handles').length,
+                hinges: state.products.filter((p) => p.category === 'hinges').length,
+                locks: state.products.filter((p) => p.category === 'locks').length,
+                knobs: state.products.filter((p) => p.category === 'knobs').length,
+                chemicals: state.products.filter((p) => p.category === 'chemicals').length,
+            };
+            const fp = state.products.find((p) => p.id === sc.featuredProductId) || state.products[0];
+            sumEl.innerHTML = `
+                <strong><i class="fa-solid fa-rotate"></i> Otomatik Senkronizasyon Aktif:</strong>
+                Canlı sitedeki sayılar kataloğunuzla otomatik güncellenir →
+                <strong>Toplam ${state.products.length} model</strong>
+                (Kapı Kolu: ${counts.handles}, Menteşe: ${counts.hinges}, Kilit: ${counts.locks}, Mobilya Kulpu: ${counts.knobs}, Kimyasal: ${counts.chemicals})
+                ${fp ? `· Vitrin Ürünü: <strong>${esc(fp.name)}</strong> (${fp.showPrice ? Number(fp.priceAyna || 0) + ' ₺' : 'Teklif Al'})` : ''}.
+            `;
+        }
+    }
+
+    function syncPagesInputsToCatalog() {
+        if (!state.catalog || !document.getElementById('sc-hero-title-tr')) return;
+        const val = (id) => document.getElementById(id)?.value.trim() ?? '';
+        state.catalog.siteContent = {
+            announcement: val('sc-announcement'),
+            heroTitleTr: val('sc-hero-title-tr') || DEFAULT_SITE_CONTENT.heroTitleTr,
+            heroTitleEn: val('sc-hero-title-en') || DEFAULT_SITE_CONTENT.heroTitleEn,
+            heroTitleAr: val('sc-hero-title-ar') || DEFAULT_SITE_CONTENT.heroTitleAr,
+            featuredProductId: val('sc-featured-pid') || 'troy-brawo',
+            showFeaturedCard: !!document.getElementById('sc-show-featured')?.checked,
+            aboutTitle: val('sc-about-title') || DEFAULT_SITE_CONTENT.aboutTitle,
+            aboutP1: val('sc-about-p1') || DEFAULT_SITE_CONTENT.aboutP1,
+            aboutP2: val('sc-about-p2') || DEFAULT_SITE_CONTENT.aboutP2,
+            collectionsSub: val('sc-collections-sub') || DEFAULT_SITE_CONTENT.collectionsSub,
+            productsTitle: val('sc-products-title') || DEFAULT_SITE_CONTENT.productsTitle,
+            productsSub: val('sc-products-sub') || DEFAULT_SITE_CONTENT.productsSub,
+            phone: val('sc-phone') || DEFAULT_SITE_CONTENT.phone,
+            email: val('sc-email') || DEFAULT_SITE_CONTENT.email,
+            address: val('sc-address') || DEFAULT_SITE_CONTENT.address,
+            hours: val('sc-hours') || DEFAULT_SITE_CONTENT.hours,
+            instagram: val('sc-instagram') || DEFAULT_SITE_CONTENT.instagram,
+        };
+        const freeShip = Number(document.getElementById('sc-free-ship')?.value);
+        const shipFee = Number(document.getElementById('sc-ship-fee')?.value);
+        if (Number.isFinite(freeShip) && freeShip >= 0) state.catalog.freeShippingThreshold = freeShip;
+        if (Number.isFinite(shipFee) && shipFee >= 0) state.catalog.shippingFee = shipFee;
+    }
+
     function loadSettingsInputs() {
         try {
             const gh = JSON.parse(localStorage.getItem(LS_GH_KEY) || '{}');
@@ -618,10 +752,11 @@
                 document.querySelectorAll('.ad-tab-btn').forEach((b) => b.classList.remove('active'));
                 btn.classList.add('active');
                 const target = btn.dataset.tab;
-                ['products', 'orders', 'settings'].forEach((t) => {
+                ['products', 'pages', 'orders', 'settings'].forEach((t) => {
                     const sec = document.getElementById(`tab-${t}`);
                     if (sec) sec.style.display = t === target ? 'flex' : 'none';
                 });
+                if (target === 'pages') loadPagesEditorInputs();
             });
         });
 
@@ -639,8 +774,35 @@
             renderProductsTable();
         });
 
-        // Inline edits
+        // Inline edits & row selection
+        document.getElementById('ad-select-all')?.addEventListener('change', (e) => {
+            const visible = getFilteredProducts();
+            visible.forEach((p) => {
+                if (e.target.checked) state.selectedIds.add(p.id);
+                else state.selectedIds.delete(p.id);
+            });
+            const scopeSel = document.getElementById('bulk-scope');
+            if (scopeSel) {
+                scopeSel.value = state.selectedIds.size > 0 ? 'selected' : 'filtered';
+            }
+            renderProductsTable();
+        });
+
         document.getElementById('ad-products-tbody')?.addEventListener('change', (e) => {
+            const selChk = e.target.closest('[data-select-pid]');
+            if (selChk) {
+                const pid = selChk.dataset.selectPid;
+                if (selChk.checked) state.selectedIds.add(pid);
+                else state.selectedIds.delete(pid);
+                selChk.closest('tr')?.classList.toggle('is-selected', selChk.checked);
+                const scopeSel = document.getElementById('bulk-scope');
+                if (scopeSel) {
+                    if (state.selectedIds.size > 0 && selChk.checked) scopeSel.value = 'selected';
+                    else if (state.selectedIds.size === 0 && scopeSel.value === 'selected') scopeSel.value = 'filtered';
+                }
+                updateBulkSelectionUI();
+                return;
+            }
             const aynaInp = e.target.closest('[data-inline-ayna]');
             const rozetInp = e.target.closest('[data-inline-rozet]');
             const showPriceChk = e.target.closest('[data-inline-showprice]');
@@ -692,26 +854,40 @@
                 const p = state.products.find((x) => x.id === id);
                 if (p && confirm(`"${p.name}" ürününü silmek istediğinize emin misiniz?`)) {
                     state.products = state.products.filter((x) => x.id !== id);
+                    state.selectedIds.delete(id);
                     state.dirty = true;
                     renderKPIs();
                     renderProductsTable();
+                    loadPagesEditorInputs();
                     showToast('Ürün silindi.');
                 }
             }
         });
 
+        function getBulkTargets() {
+            const scope = document.getElementById('bulk-scope').value;
+            if (scope === 'selected') {
+                return state.products.filter((p) => state.selectedIds.has(p.id));
+            }
+            if (scope === 'filtered') {
+                return getFilteredProducts();
+            }
+            return state.products.filter((p) => scope === 'all' || p.category === scope);
+        }
+
         // Bulk price apply
         document.getElementById('btn-bulk-apply')?.addEventListener('click', () => {
-            const scope = document.getElementById('bulk-scope').value;
             const mode = document.getElementById('bulk-mode').value;
             const val = Number(document.getElementById('bulk-val').value);
             if (!val) {
                 showToast('Lütfen geçerli bir sayı girin.');
                 return;
             }
-            const targets = scope === 'filtered'
-                ? getFilteredProducts()
-                : state.products.filter((p) => scope === 'all' || p.category === scope);
+            const targets = getBulkTargets();
+            if (!targets.length) {
+                showToast('İşlem yapılacak ürün seçilmedi.');
+                return;
+            }
 
             targets.forEach((p) => {
                 const calc = (oldP) => {
@@ -725,23 +901,61 @@
             state.dirty = true;
             renderKPIs();
             renderProductsTable();
+            loadPagesEditorInputs();
             showToast(`${targets.length} ürünün fiyatı toplu güncellendi!`);
         });
 
         function applyBulkShowPrice(flag) {
-            const scope = document.getElementById('bulk-scope').value;
-            const targets = scope === 'filtered'
-                ? getFilteredProducts()
-                : state.products.filter((p) => scope === 'all' || p.category === scope);
+            const targets = getBulkTargets();
+            if (!targets.length) {
+                showToast('İşlem yapılacak ürün seçilmedi.');
+                return;
+            }
             targets.forEach((p) => { p.showPrice = flag; });
             state.dirty = true;
             renderKPIs();
             renderProductsTable();
+            loadPagesEditorInputs();
             showToast(`${targets.length} ürün ${flag ? 'Fiyatlı Satış' : 'Teklif Al'} moduna alındı!`);
         }
 
         document.getElementById('btn-bulk-showprice')?.addEventListener('click', () => applyBulkShowPrice(true));
         document.getElementById('btn-bulk-quote')?.addEventListener('click', () => applyBulkShowPrice(false));
+
+        document.getElementById('btn-clear-selection')?.addEventListener('click', () => {
+            state.selectedIds.clear();
+            const scopeSel = document.getElementById('bulk-scope');
+            if (scopeSel && scopeSel.value === 'selected') scopeSel.value = 'filtered';
+            renderProductsTable();
+        });
+
+        document.getElementById('btn-bulk-delete')?.addEventListener('click', () => {
+            const targets = getBulkTargets();
+            if (!targets.length) {
+                showToast('Silinecek ürün seçilmedi.');
+                return;
+            }
+            if (targets.length === state.products.length) {
+                const typed = prompt('Katalogdaki TÜM ürünleri silmek üzeresiniz! Onaylamak için büyük harfle SİL yazın:');
+                if (typed !== 'SİL') {
+                    showToast('Toplu silme iptal edildi.');
+                    return;
+                }
+            } else if (!confirm(`${targets.length} ürünü katalogdan silmek istediğinize emin misiniz?`)) {
+                return;
+            }
+
+            const delSet = new Set(targets.map((p) => p.id));
+            state.products = state.products.filter((p) => !delSet.has(p.id));
+            delSet.forEach((id) => state.selectedIds.delete(id));
+            const scopeSel = document.getElementById('bulk-scope');
+            if (scopeSel && scopeSel.value === 'selected') scopeSel.value = 'filtered';
+            state.dirty = true;
+            renderKPIs();
+            renderProductsTable();
+            loadPagesEditorInputs();
+            showToast(`${delSet.size} ürün toplu silindi! (Kaydetmeyi unutmayın)`);
+        });
 
         // Add / Save product form
         document.getElementById('btn-add-product')?.addEventListener('click', () => openProductDialog(null));
@@ -826,6 +1040,7 @@
             document.getElementById('ad-product-dialog')?.close();
             renderKPIs();
             renderProductsTable();
+            loadPagesEditorInputs();
             showToast('Ürün kaydedildi. Önizlemeye veya GitHub’a yayınlamayı unutmayın.');
         });
 
@@ -846,10 +1061,35 @@
             renderKPIs();
         });
 
-        // Save preview & Publish buttons
-        document.getElementById('btn-save-preview')?.addEventListener('click', saveLocalPreview);
-        document.getElementById('btn-publish-github')?.addEventListener('click', publishToGitHub);
-        document.getElementById('btn-gh-save-publish')?.addEventListener('click', publishToGitHub);
+        // Save preview, site content & Publish buttons
+        document.getElementById('tab-pages')?.addEventListener('input', () => {
+            syncPagesInputsToCatalog();
+            state.dirty = true;
+            renderKPIs();
+        });
+        document.getElementById('tab-pages')?.addEventListener('change', () => {
+            syncPagesInputsToCatalog();
+            state.dirty = true;
+            renderKPIs();
+        });
+        document.getElementById('btn-save-site-content')?.addEventListener('click', () => {
+            syncPagesInputsToCatalog();
+            saveLocalPreview();
+            loadPagesEditorInputs();
+            showToast('Sayfa & ana sayfa ayarları önizlemeye kaydedildi!');
+        });
+        document.getElementById('btn-save-preview')?.addEventListener('click', () => {
+            syncPagesInputsToCatalog();
+            saveLocalPreview();
+        });
+        document.getElementById('btn-publish-github')?.addEventListener('click', () => {
+            syncPagesInputsToCatalog();
+            publishToGitHub();
+        });
+        document.getElementById('btn-gh-save-publish')?.addEventListener('click', () => {
+            syncPagesInputsToCatalog();
+            publishToGitHub();
+        });
 
         document.getElementById('btn-gh-clear-token')?.addEventListener('click', () => {
             sessionStorage.removeItem(SS_GH_TOKEN_KEY);

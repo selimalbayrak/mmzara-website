@@ -68,6 +68,9 @@
                 <button type="button" class="ad-tab-btn active" data-tab="products">
                     <i class="fa-solid fa-boxes-stacked"></i> Ürünler &amp; Fiyatlar
                 </button>
+                <button type="button" class="ad-tab-btn" data-tab="pages">
+                    <i class="fa-solid fa-house-chimney"></i> Sayfa &amp; Ana Sayfa
+                </button>
                 <button type="button" class="ad-tab-btn" data-tab="orders">
                     <i class="fa-solid fa-receipt"></i> Siparişler
                 </button>
@@ -98,11 +101,12 @@
                     </button>
                 </div>
 
-                <!-- Bulk Price Updater -->
+                <!-- Bulk Actions & Price Updater -->
                 <div class="bulk-bar">
-                    <strong><i class="fa-solid fa-percent"></i> Toplu Fiyat Güncelle:</strong>
+                    <strong><i class="fa-solid fa-layer-group"></i> Toplu İşlem:</strong>
                     <select id="bulk-scope" class="ad-select">
-                        <option value="filtered">Şu An Listelenen Ürünler</option>
+                        <option value="selected" id="bulk-scope-selected">Seçili Ürünler (0)</option>
+                        <option value="filtered" selected>Şu An Listelenen Ürünler</option>
                         <option value="all">Tüm Katalog</option>
                         <option value="handles">Sadece Kapı Kolları</option>
                         <option value="hinges">Sadece Menteşeler</option>
@@ -115,9 +119,11 @@
                         <option value="fixed">₺ Sabit Tutar Ekle / Çıkar</option>
                     </select>
                     <input type="number" id="bulk-val" class="ad-input" style="width:100px;" placeholder="Örn. 10">
-                    <button type="button" class="ad-btn ad-btn-dark" id="btn-bulk-apply">Uygula</button>
-                    <button type="button" class="ad-btn" id="btn-bulk-showprice" title="Seçili ürünleri online fiyatlı satışa açar">Fiyatlı Satışa Aç</button>
-                    <button type="button" class="ad-btn" id="btn-bulk-quote" title="Seçili ürünleri Teklif Al moduna alır">Teklif Moduna Al</button>
+                    <button type="button" class="ad-btn ad-btn-dark" id="btn-bulk-apply">Fiyat Uygula</button>
+                    <button type="button" class="ad-btn" id="btn-bulk-showprice" title="Kapsamdaki ürünleri online fiyatlı satışa açar">Fiyatlı Satışa Aç</button>
+                    <button type="button" class="ad-btn" id="btn-bulk-quote" title="Kapsamdaki ürünleri Teklif Al moduna alır">Teklif Moduna Al</button>
+                    <button type="button" class="ad-btn ad-btn-danger" id="btn-bulk-delete" title="Kapsamdaki veya seçili ürünleri toplu siler"><i class="fa-solid fa-trash"></i> Toplu Sil</button>
+                    <button type="button" class="ad-btn" id="btn-clear-selection" style="display:none;">Seçimi Temizle (<span id="selected-count-badge">0</span>)</button>
                     <span style="color:var(--ad-muted);font-size:0.78rem;">(İndirim için eksi değer girin, örn. <code>-10</code>)</span>
                 </div>
 
@@ -125,6 +131,7 @@
                     <table class="ad-table">
                         <thead>
                             <tr>
+                                <th style="width:36px;"><input type="checkbox" id="ad-select-all" aria-label="Listelenen tüm ürünleri seç"></th>
                                 <th>Görsel</th>
                                 <th>Kod / Model</th>
                                 <th>Kategori</th>
@@ -138,6 +145,121 @@
                         </thead>
                         <tbody id="ad-products-tbody"></tbody>
                     </table>
+                </div>
+            </section>
+
+            <!-- TAB 2: PAGES & HOME MANAGEMENT -->
+            <section id="tab-pages" class="ad-panel" style="display:none;">
+                <div class="ad-toolbar">
+                    <div>
+                        <h2 style="font-size:1.1rem;">Sayfa &amp; Ana Sayfa Yönetimi</h2>
+                        <p style="font-size:0.8rem;color:var(--ad-muted);">Ana sayfa vitrin metinleri, öne çıkan ürün, duyuru bandı, kargo ve iletişim/footer bilgilerini tek yerden düzenleyin.</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="index.html" target="_blank" rel="noopener noreferrer" class="ad-btn">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Ana Sayfayı Gör
+                        </a>
+                        <button type="button" class="ad-btn ad-btn-gold" id="btn-save-site-content">
+                            <i class="fa-solid fa-floppy-disk"></i> Sayfa Değişikliklerini Kaydet
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pages-sync-box" id="sc-sync-summary">
+                    <strong><i class="fa-solid fa-rotate"></i> Otomatik Senkronizasyon Aktif:</strong>
+                    Ürün eklediğinizde, sildiğinizde veya fiyat güncellediğinizde ana sayfadaki model sayıları ve vitrin kartı otomatik güncellenir.
+                </div>
+
+                <div class="pages-editor-grid">
+                    <div class="pages-card">
+                        <h3><i class="fa-solid fa-star" style="color:var(--ad-gold);"></i> Ana Sayfa Üst Bölüm &amp; Vitrin</h3>
+                        <div class="ad-field">
+                            <label for="sc-announcement">Üst Duyuru Bandı (Tüm Sayfalarda — boşsa gizlenir)</label>
+                            <input type="text" id="sc-announcement" class="ad-input" placeholder="Örn. 2.500 ₺ üzeri tüm siparişlerde ücretsiz kargo!">
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-hero-title-tr">Ana Başlık (Türkçe)</label>
+                            <input type="text" id="sc-hero-title-tr" class="ad-input">
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-hero-title-en">Ana Başlık (İngilizce)</label>
+                            <input type="text" id="sc-hero-title-en" class="ad-input">
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-hero-title-ar">Ana Başlık (Arapça)</label>
+                            <input type="text" id="sc-hero-title-ar" class="ad-input">
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-featured-pid">Ana Sayfada Öne Çıkan Ürün</label>
+                            <select id="sc-featured-pid" class="ad-select"></select>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:600;cursor:pointer;">
+                            <input type="checkbox" id="sc-show-featured" checked>
+                            <span>Ana sayfa vitrininde öne çıkan ürün kartını göster</span>
+                        </label>
+                    </div>
+
+                    <div class="pages-card">
+                        <h3><i class="fa-solid fa-align-left" style="color:var(--ad-gold);"></i> Hakkımızda &amp; Ürünler Sayfası</h3>
+                        <div class="ad-field">
+                            <label for="sc-about-title">Hakkımızda Başlığı (TR)</label>
+                            <input type="text" id="sc-about-title" class="ad-input">
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-about-p1">Hakkımızda 1. Paragraf (TR)</label>
+                            <textarea id="sc-about-p1" class="ad-textarea" rows="3"></textarea>
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-about-p2">Hakkımızda 2. Paragraf (TR)</label>
+                            <textarea id="sc-about-p2" class="ad-textarea" rows="2"></textarea>
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-collections-sub">Ana Sayfa Koleksiyon Alt Açıklaması (TR)</label>
+                            <textarea id="sc-collections-sub" class="ad-textarea" rows="2"></textarea>
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-products-title">Ürünler Sayfası Ana Başlığı (TR)</label>
+                            <input type="text" id="sc-products-title" class="ad-input">
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-products-sub">Ürünler Sayfası Alt Açıklaması (TR)</label>
+                            <textarea id="sc-products-sub" class="ad-textarea" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="pages-card">
+                        <h3><i class="fa-solid fa-truck-fast" style="color:var(--ad-gold);"></i> Kargo, İletişim &amp; Footer Bilgileri</h3>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="ad-field">
+                                <label for="sc-free-ship">Ücretsiz Kargo Limiti (₺)</label>
+                                <input type="number" id="sc-free-ship" class="ad-input" min="0" step="50">
+                            </div>
+                            <div class="ad-field">
+                                <label for="sc-ship-fee">Standart Kargo Ücreti (₺)</label>
+                                <input type="number" id="sc-ship-fee" class="ad-input" min="0" step="10">
+                            </div>
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-phone">Telefon Numarası</label>
+                            <input type="text" id="sc-phone" class="ad-input">
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-email">İletişim E-Postası</label>
+                            <input type="email" id="sc-email" class="ad-input">
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-address">Fabrika / Mağaza Adresi</label>
+                            <textarea id="sc-address" class="ad-textarea" rows="2"></textarea>
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-hours">Çalışma Saatleri (Footer)</label>
+                            <input type="text" id="sc-hours" class="ad-input">
+                        </div>
+                        <div class="ad-field">
+                            <label for="sc-instagram">Instagram Linki</label>
+                            <input type="url" id="sc-instagram" class="ad-input">
+                        </div>
+                    </div>
                 </div>
             </section>
 

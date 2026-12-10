@@ -1799,8 +1799,11 @@
             }
         });
 
-        document.querySelectorAll('[data-quick-brawo]').forEach((btn) => {
-            btn.addEventListener('click', () => openProductModal(btn.dataset.quickBrawo));
+        document.addEventListener('click', (e) => {
+            const quickBtn = e.target.closest('[data-quick-brawo]');
+            if (quickBtn) {
+                openProductModal(quickBtn.dataset.quickBrawo);
+            }
         });
 
         document.getElementById('catalog-pagination')?.addEventListener('click', (e) => {
@@ -1896,6 +1899,7 @@
         window.addEventListener('mmzara:langchange', (e) => {
             state.lang = e.detail?.lang || 'tr';
             syncStaticStoreLabels();
+            if (state.catalog) applySiteContent();
             if (document.getElementById('ecom-grid')) renderCatalog();
             if (document.getElementById('product-modal')?.open) renderProductModal();
             if (document.getElementById('cart-dialog')?.open) renderCartDrawer();
@@ -1924,6 +1928,198 @@
         renderCatalog();
     }
 
+    function applySiteContent() {
+        if (!state.catalog) return;
+        const sc = state.catalog.siteContent || {};
+        const lang = state.lang || 'tr';
+        const totalCount = state.products.length;
+        const colorCount = state.colors.length || 12;
+
+        // 1. Optional site-wide announcement pill
+        const annEl = document.getElementById('site-announcement-bar');
+        const annText = String(sc.announcement || '').trim();
+        const dismissed = sessionStorage.getItem('mmzara_ann_dismissed') === annText;
+        if (annText && !dismissed) {
+            if (!annEl) {
+                const bar = document.createElement('div');
+                bar.id = 'site-announcement-bar';
+                bar.className = 'site-announcement-bar';
+                bar.innerHTML = `<i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span id="site-ann-text"></span><button type="button" class="site-announcement-close" id="site-ann-close" aria-label="Duyuruyu kapat">✕</button>`;
+                document.body.appendChild(bar);
+                document.getElementById('site-ann-close')?.addEventListener('click', () => {
+                    sessionStorage.setItem('mmzara_ann_dismissed', annText);
+                    bar.remove();
+                });
+            }
+            const tEl = document.getElementById('site-ann-text');
+            if (tEl) tEl.textContent = annText;
+        } else if (annEl) {
+            annEl.remove();
+        }
+
+        // 2. Editable Hero / About / Collections / Products text overrides
+        const applyFieldText = (id, trVal, enVal, arVal) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (trVal) el.setAttribute('data-tr', trVal);
+            if (enVal) el.setAttribute('data-en', enVal);
+            if (arVal) el.setAttribute('data-ar', arVal);
+            const active = (lang === 'en' && el.getAttribute('data-en')) || (lang === 'ar' && el.getAttribute('data-ar')) || el.getAttribute('data-tr');
+            if (active) el.textContent = active;
+        };
+        applyFieldText('home-hero-title', sc.heroTitleTr, sc.heroTitleEn, sc.heroTitleAr);
+        applyFieldText('home-about-title', sc.aboutTitle);
+        applyFieldText('home-about-p1', sc.aboutP1);
+        applyFieldText('home-about-p2', sc.aboutP2);
+        applyFieldText('home-collections-sub', sc.collectionsSub);
+        applyFieldText('products-page-title', sc.productsTitle);
+        applyFieldText('products-page-sub', sc.productsSub);
+
+        // 3. Auto-sync model & category counts on index.html
+        const statModels = document.getElementById('home-stat-models');
+        if (statModels) statModels.textContent = `${totalCount}`;
+        const statColors = document.getElementById('home-stat-colors');
+        if (statColors) statColors.textContent = `${colorCount}`;
+
+        document.querySelectorAll('[data-home-cat-count]').forEach((tag) => {
+            const cat = tag.dataset.homeCatCount;
+            const n = state.products.filter((p) => p.category === cat).length;
+            let txtTr = `${n} Model`;
+            let txtEn = `${n} Models`;
+            let txtAr = `${n} موديلاً`;
+            if (cat === 'handles') {
+                txtTr = `${n} Model · ${colorCount} Renk`;
+                txtEn = `${n} Models · ${colorCount} Colors`;
+                txtAr = `${n} موديلاً · ${colorCount} لوناً`;
+            } else if (cat === 'chemicals') {
+                txtTr = `${n} Model · Rexon`;
+                txtEn = `${n} Models · Rexon`;
+                txtAr = `${n} موديلاً · ريكسون`;
+            }
+            tag.setAttribute('data-tr', txtTr);
+            tag.setAttribute('data-en', txtEn);
+            tag.setAttribute('data-ar', txtAr);
+            tag.textContent = lang === 'en' ? txtEn : lang === 'ar' ? txtAr : txtTr;
+        });
+
+        const allBtnLbl = document.getElementById('home-all-catalog-label');
+        if (allBtnLbl) {
+            const lblTr = `Tüm Ürün Kataloğuna Git (${totalCount} Model)`;
+            const lblEn = `Open Full Product Catalog (${totalCount} Models)`;
+            const lblAr = `افتح كتالوج المنتجات الكامل (${totalCount} موديلاً)`;
+            allBtnLbl.setAttribute('data-tr', lblTr);
+            allBtnLbl.setAttribute('data-en', lblEn);
+            allBtnLbl.setAttribute('data-ar', lblAr);
+            allBtnLbl.textContent = lang === 'en' ? lblEn : lang === 'ar' ? lblAr : lblTr;
+        }
+
+        // 4. Auto-sync Shipping threshold copy
+        const freeThr = Number(state.catalog.freeShippingThreshold ?? 2500);
+        const freeFmt = new Intl.NumberFormat('tr-TR').format(freeThr);
+        const shipDesc = document.getElementById('home-shipping-desc');
+        if (shipDesc) {
+            const sTr = `${freeFmt} ₺ üzeri siparişlerde ücretsiz kargo ve stoklu ürünlerde 1-3 iş gününde hızlı sevk.`;
+            const sEn = `Free shipping on orders over ${freeFmt} TL and fast dispatch within 1-3 business days.`;
+            const sAr = `شحن مجاني للطلبات فوق ${freeFmt} ليرة تركية وإرسال سريع خلال 1-3 أيام عمل.`;
+            shipDesc.setAttribute('data-tr', sTr);
+            shipDesc.setAttribute('data-en', sEn);
+            shipDesc.setAttribute('data-ar', sAr);
+            shipDesc.textContent = lang === 'en' ? sEn : lang === 'ar' ? sAr : sTr;
+        }
+
+        // 5. Auto-sync Featured Product Card on index.html
+        const featCard = document.getElementById('home-featured-card');
+        if (featCard) {
+            if (sc.showFeaturedCard === false || state.products.length === 0) {
+                featCard.style.display = 'none';
+            } else {
+                const fp =
+                    state.products.find((p) => p.id === (sc.featuredProductId || 'troy-brawo')) ||
+                    state.products.find((p) => p.showPrice) ||
+                    state.products[0];
+                if (!fp) {
+                    featCard.style.display = 'none';
+                } else {
+                    featCard.style.display = '';
+                    const isPriced = !!fp.showPrice;
+                    const badgeTxt = isPriced
+                        ? lang === 'en' ? 'Available Online' : lang === 'ar' ? 'متاح أونلاين' : 'Online Satışta'
+                        : lang === 'en' ? 'Featured Model' : lang === 'ar' ? 'موديل مميز' : 'Öne Çıkan Model';
+                    const pName = trProductName(fp);
+                    const codeLine = `${fp.code}${fp.rozetCode ? ' · ' + fp.rozetCode : ''}`;
+                    const priceShort = new Intl.NumberFormat('tr-TR').format(Number(fp.priceAyna || 0));
+                    const descTxt = isPriced
+                        ? lang === 'en'
+                            ? `Configure options and add to cart starting from ${formatTRY(fp.priceAyna)}.`
+                            : lang === 'ar'
+                                ? `اختر المواصفات وأضف إلى السلة ابتداءً من ${formatTRY(fp.priceAyna)}.`
+                                : `${formatTRY(fp.priceAyna)} fiyatından başlayan seçeneklerle hemen inceleyip sepete ekleyin.`
+                        : lang === 'en'
+                            ? 'Select dimensions/finishes and request a quick manufacturer quote.'
+                            : lang === 'ar'
+                                ? 'اختر المواصفات واطلب عرض سعر مباشر من المصنع.'
+                                : 'Hemen seçeneklerini belirleyip doğrudan fabrika teklifi talep edin.';
+                    const btnTxt = isPriced
+                        ? lang === 'en'
+                            ? `Configure & Buy (${priceShort} ₺)`
+                            : lang === 'ar'
+                                ? `اختر وأضف للسلة (${priceShort} ₺)`
+                                : `Seç & Sepete Ekle (${priceShort} ₺)`
+                        : lang === 'en'
+                            ? 'Configure & Get Quote'
+                            : lang === 'ar'
+                                ? 'اختر واطلب عرض سعر'
+                                : 'Seç & Teklif Al';
+                    featCard.innerHTML = `
+                        <div class="collection-img-wrap">
+                            <img src="${esc(fp.image || fp.imageAyna || '')}" alt="${esc(pName)}" loading="lazy">
+                            <span class="ecom-badge-mat">${esc(badgeTxt)}</span>
+                        </div>
+                        <div class="collection-body">
+                            <span class="collection-tag">${esc(codeLine)}</span>
+                            <h3>${esc(pName)}</h3>
+                            <p>${esc(descTxt)}</p>
+                            <button type="button" class="btn btn-primary" data-quick-brawo="${esc(fp.id)}" style="width:100%;padding:10px 14px;font-size:0.84rem;">
+                                ${esc(btnTxt)}
+                            </button>
+                        </div>`;
+                }
+            }
+        }
+
+        // 6. Contact & Footer info sync
+        if (sc.address) {
+            document.querySelectorAll('[data-site-address]').forEach((el) => {
+                el.setAttribute('data-tr', sc.address);
+                if (lang === 'tr') el.textContent = sc.address;
+            });
+        }
+        if (sc.phone) {
+            const cleanTel = sc.phone.replace(/[^+\d]/g, '');
+            document.querySelectorAll('[data-site-phone]').forEach((el) => {
+                el.textContent = sc.phone;
+                if (cleanTel) el.setAttribute('href', `tel:${cleanTel}`);
+            });
+        }
+        if (sc.email) {
+            document.querySelectorAll('[data-site-email]').forEach((el) => {
+                el.textContent = sc.email;
+                el.setAttribute('href', `mailto:${sc.email}`);
+            });
+        }
+        if (sc.hours) {
+            document.querySelectorAll('[data-site-hours]').forEach((el) => {
+                el.setAttribute('data-tr', sc.hours);
+                if (lang === 'tr') el.textContent = sc.hours;
+            });
+        }
+        if (sc.instagram) {
+            document.querySelectorAll('[data-site-instagram]').forEach((el) => {
+                el.setAttribute('href', sc.instagram);
+            });
+        }
+    }
+
     function renderPreviewBanner() {
         if (!state.isLocalPreview || document.getElementById('mmzara-preview-banner')) return;
         const banner = document.createElement('div');
@@ -1947,6 +2143,7 @@
         bindEvents();
         try {
             await loadCatalog();
+            applySiteContent();
             renderPreviewBanner();
             applyUrlFilters();
             syncStaticStoreLabels();
