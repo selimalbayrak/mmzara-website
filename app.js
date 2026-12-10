@@ -361,7 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
             formStatus.className = 'form-message-status';
             formStatus.textContent = '';
 
-            fetch('https://formsubmit.co/ajax/info@mmzara.com', {
+            fetch('https://formsubmit.co/ajax/0b9989bbdb5610767d12c705d108cb90', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
