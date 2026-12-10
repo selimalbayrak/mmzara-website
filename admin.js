@@ -13,24 +13,52 @@
     const ADMIN_AUTH_URL = 'https://mmzara-paytr.mmzara.workers.dev/api/admin/login';
     const FALLBACK_PASS_HASH = '988ab381875918f6c9c8810128e0be75070229b305e701fe31d55cad92367dad';
 
+    const DEFAULT_HOME_CATEGORIES = [
+        {
+            cat: 'handles',
+            title: 'Kapı Kolları',
+            desc: 'Alüminyum, Zamak ve Paslanmaz çelik serilerde Aynalı/Rozetli ve Oda/Yale/WC seçenekleri.',
+            image: 'public/images/catalog/troy/osmanli-ayna.jpg',
+            visible: true,
+        },
+        {
+            cat: 'hinges',
+            title: 'Menteşe Çeşitleri',
+            desc: 'Cumbalı, okka, yönsüz, pomel, kelebek ve kuyruklu alüminyum & çelik menteşeler.',
+            image: 'public/images/catalog/hinges/2004.jpg',
+            visible: true,
+        },
+        {
+            cat: 'locks',
+            title: 'Kilit & Barel Sistemleri',
+            desc: '40/45mm gömme kapı kilitleri, pirinç güvenlik barelleri ve elektrikli otomatlar.',
+            image: 'public/images/catalog/locks/ym-609.jpg',
+            visible: true,
+        },
+        {
+            cat: 'knobs',
+            title: 'Mobilya Kulpları',
+            desc: "96mm'den 512mm'ye kadar Krom, İnox ve Mat Siyah alüminyum mobilya kulpları.",
+            image: 'public/images/catalog/knobs/4025.jpg',
+            visible: true,
+        },
+        {
+            cat: 'chemicals',
+            title: 'Boya & Yapı Kimyasalları',
+            desc: 'Sprey boyalar, endüstriyel tinerler, hızlı yapıştırıcılar, silikon ve köpükler.',
+            image: 'public/images/catalog/chemicals/rex-akrilik-400.jpg',
+            visible: true,
+        },
+    ];
+
     const DEFAULT_SITE_CONTENT = {
         announcement: '',
-        heroTitleTr: 'Kapı Kolu, Kilit & Menteşe',
-        heroTitleEn: 'Door Handles, Locks & Hinges',
-        heroTitleAr: 'مقابض وأقفال ومفصلات الأبواب',
-        featuredProductId: 'troy-brawo',
-        showFeaturedCard: true,
-        aboutTitle: 'Kapı Donanımında Geniş Yelpaze ve Yüksek Kapasite',
-        aboutP1: 'MMZARA Metal olarak, 2006 yılından gelen köklü üretim tecrübemizle kapı kolu ve donanımları üretiminde estetik, malzeme çeşitliliği ve teknolojiyi bir araya getiriyoruz. Modern üretim tesislerimizde alüminyum, zamak (çinko alaşım) ve paslanmaz çelik kapı kollarının yanı sıra yüksek mukavemetli menteşe, kilit sistemleri, mobilya kulpları ve yapı kimyasalları sunuyoruz.',
-        aboutP2: 'Hem bireysel müşterilerimiz için 3 aşamalı renk/kilit seçimiyle hızlı online sipariş ve teklif imkânı hem de toplu projeler için doğrudan üretici fiyatları sunuyoruz.',
+        collectionsTitle: 'Ürün Gruplarımız & Online Mağaza',
         collectionsSub: '150+ kapı kolu, menteşe, kilit, mobilya kulpu ve yapı kimyasalı modelini ayrı ürün kataloğumuzda hammadde ve 3 aşamalı seçeneklerle inceleyebilirsiniz.',
         productsTitle: 'Tüm Ürünler & Donanım Kataloğu',
         productsSub: 'Tüm modellerde Aynalı / Rozetli, 12 renk seçeneği (Mat Siyah ve İnox Boyalı dahil) ve Oda / Yale / WC seçeneklerini inceleyin.',
-        phone: '+90 539 786 35 41',
-        email: 'info@mmzara.com',
-        address: 'Osmangazi Mah. Küçük Ayazma Cad. No: 52 A Esenyurt / İstanbul',
-        hours: 'Çalışma Saatleri: Pzt–Cmt 08:30 – 18:00',
-        instagram: 'https://www.instagram.com/mmzarametal/',
+        homeCategories: DEFAULT_HOME_CATEGORIES,
+        featuredProducts: [{ productId: 'troy-brawo', badge: '', customDesc: '' }],
     };
 
     const state = {
@@ -638,87 +666,219 @@
         }
     }
 
+    function getNormalizedSiteContent() {
+        const raw = state.catalog?.siteContent || {};
+        const savedCats = Array.isArray(raw.homeCategories) ? raw.homeCategories : [];
+        const homeCategories = DEFAULT_HOME_CATEGORIES.map((def) => {
+            const match = savedCats.find((x) => x && x.cat === def.cat);
+            return match ? { ...def, ...match, visible: match.visible !== false } : { ...def };
+        });
+
+        let featuredProducts;
+        if (Array.isArray(raw.featuredProducts)) {
+            featuredProducts = raw.featuredProducts.map((f) => ({
+                productId: f.productId,
+                badge: f.badge || '',
+                customDesc: f.customDesc || '',
+            }));
+        } else if (raw.showFeaturedCard === false) {
+            featuredProducts = [];
+        } else {
+            featuredProducts = [{ productId: raw.featuredProductId || 'troy-brawo', badge: '', customDesc: '' }];
+        }
+
+        return {
+            ...DEFAULT_SITE_CONTENT,
+            ...raw,
+            homeCategories,
+            featuredProducts,
+        };
+    }
+
+    function renderFeaturedProductsEditor(sc) {
+        const listEl = document.getElementById('sc-featured-list');
+        const addSel = document.getElementById('sc-add-featured-select');
+        const activeIds = new Set(sc.featuredProducts.map((f) => f.productId));
+
+        if (addSel) {
+            const candidates = state.products.filter((p) => !activeIds.has(p.id));
+            addSel.innerHTML = candidates.length
+                ? candidates
+                      .map((p) => {
+                          const priceNote = p.showPrice ? `[Fiyatlı: ${Number(p.priceAyna || 0)} ₺]` : '[Teklif Al]';
+                          return `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.code)}) ${esc(priceNote)}</option>`;
+                      })
+                      .join('')
+                : '<option value="">Tüm ürünler vitrine eklendi</option>';
+        }
+
+        if (!listEl) return;
+        if (!sc.featuredProducts.length) {
+            listEl.innerHTML = `<div style="padding:14px;border:1px dashed var(--ad-border);border-radius:8px;color:var(--ad-muted);font-size:0.82rem;">Henüz öne çıkan vitrin ürünü eklenmedi. Yukarıdan seçip <strong>Vitrine Ekle</strong>'ye basabilirsiniz.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = sc.featuredProducts
+            .map((entry, idx) => {
+                const p = state.products.find((x) => x.id === entry.productId);
+                if (!p) {
+                    return `<div class="featured-row" data-feat-idx="${idx}">
+                        <div class="featured-thumb" style="display:flex;align-items:center;justify-content:center;color:#b91c1c;">?</div>
+                        <div style="font-size:0.82rem;color:#b91c1c;">Ürün katalogda bulunamadı (${esc(entry.productId)})</div>
+                        <div class="featured-actions">
+                            <button type="button" class="ad-btn ad-btn-danger" data-feat-del="${idx}" style="padding:5px 9px;"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>`;
+                }
+                const priceBadge = p.showPrice ? `${Number(p.priceAyna || 0)} ₺ · Online Satışta` : 'Teklif Al Modu';
+                return `<div class="featured-row" data-feat-idx="${idx}">
+                    <img class="featured-thumb" src="${esc(p.image || p.imageAyna || '')}" alt="">
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                            <strong style="font-size:0.88rem;">${esc(p.name)} <span style="font-weight:500;color:var(--ad-muted);">(${esc(p.code)})</span></strong>
+                            <span style="font-size:0.74rem;font-weight:700;color:var(--ad-gold-dark);">${esc(priceBadge)}</span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+                            <input type="text" class="ad-input" data-feat-badge="${idx}" value="${esc(entry.badge)}" placeholder="Özel Rozet (boş = otomatik)">
+                            <input type="text" class="ad-input" data-feat-desc="${idx}" value="${esc(entry.customDesc)}" placeholder="Ana sayfa kısa açıklaması (boş = otomatik fiyat/teklif yazısı)">
+                        </div>
+                    </div>
+                    <div class="featured-actions">
+                        <div style="display:flex;gap:4px;">
+                            <button type="button" class="ad-btn" data-feat-up="${idx}" ${idx === 0 ? 'disabled' : ''} style="padding:5px 8px;" title="Yukarı taşı"><i class="fa-solid fa-arrow-up"></i></button>
+                            <button type="button" class="ad-btn" data-feat-down="${idx}" ${idx === sc.featuredProducts.length - 1 ? 'disabled' : ''} style="padding:5px 8px;" title="Aşağı taşı"><i class="fa-solid fa-arrow-down"></i></button>
+                        </div>
+                        <button type="button" class="ad-btn ad-btn-danger" data-feat-del="${idx}" style="padding:5px 8px;" title="Vitrinden kaldır"><i class="fa-solid fa-trash"></i> Kaldır</button>
+                    </div>
+                </div>`;
+            })
+            .join('');
+    }
+
     function loadPagesEditorInputs() {
         if (!state.catalog) return;
-        const sc = { ...DEFAULT_SITE_CONTENT, ...(state.catalog.siteContent || {}) };
+        const sc = getNormalizedSiteContent();
+        state.catalog.siteContent = sc;
+
         const setVal = (id, v) => {
             const el = document.getElementById(id);
             if (el) el.value = v ?? '';
         };
         setVal('sc-announcement', sc.announcement);
-        setVal('sc-hero-title-tr', sc.heroTitleTr);
-        setVal('sc-hero-title-en', sc.heroTitleEn);
-        setVal('sc-hero-title-ar', sc.heroTitleAr);
-        setVal('sc-about-title', sc.aboutTitle);
-        setVal('sc-about-p1', sc.aboutP1);
-        setVal('sc-about-p2', sc.aboutP2);
+        setVal('sc-collections-title', sc.collectionsTitle);
         setVal('sc-collections-sub', sc.collectionsSub);
         setVal('sc-products-title', sc.productsTitle);
         setVal('sc-products-sub', sc.productsSub);
         setVal('sc-free-ship', state.catalog.freeShippingThreshold ?? 2500);
         setVal('sc-ship-fee', state.catalog.shippingFee ?? 120);
-        setVal('sc-phone', sc.phone);
-        setVal('sc-email', sc.email);
-        setVal('sc-address', sc.address);
-        setVal('sc-hours', sc.hours);
-        setVal('sc-instagram', sc.instagram);
 
-        const showFeat = document.getElementById('sc-show-featured');
-        if (showFeat) showFeat.checked = sc.showFeaturedCard !== false;
-
-        const featSel = document.getElementById('sc-featured-pid');
-        if (featSel) {
-            const currentId = sc.featuredProductId || 'troy-brawo';
-            featSel.innerHTML = state.products
-                .map((p) => {
-                    const priceNote = p.showPrice ? `[Fiyatlı: ${Number(p.priceAyna || 0)} ₺]` : '[Teklif Al]';
-                    return `<option value="${esc(p.id)}" ${p.id === currentId ? 'selected' : ''}>${esc(p.name)} (${esc(p.code)}) ${esc(priceNote)}</option>`;
+        const catEd = document.getElementById('sc-home-categories-editor');
+        if (catEd) {
+            catEd.innerHTML = sc.homeCategories
+                .map((catObj) => {
+                    const catProds = state.products.filter((p) => p.category === catObj.cat);
+                    const imgOptions = catProds
+                        .map((p) => {
+                            const imgPath = p.image || p.imageAyna || '';
+                            return `<option value="${esc(imgPath)}" ${imgPath === catObj.image ? 'selected' : ''}>${esc(p.name)} (${esc(p.code)})</option>`;
+                        })
+                        .join('');
+                    return `<div class="home-cat-row ${catObj.visible === false ? 'is-hidden' : ''}" data-hcat="${esc(catObj.cat)}">
+                        <img class="home-cat-thumb" src="${esc(catObj.image)}" alt="" data-hcat-preview="${esc(catObj.cat)}">
+                        <div style="display:flex;flex-direction:column;gap:10px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                                <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:0.86rem;cursor:pointer;">
+                                    <input type="checkbox" data-hcat-visible="${esc(catObj.cat)}" ${catObj.visible !== false ? 'checked' : ''}>
+                                    <span>Ana Sayfada Göster (${catProds.length} model)</span>
+                                </label>
+                                <span style="font-size:0.74rem;color:var(--ad-muted);">Kategori: <code>${esc(catObj.cat)}</code></span>
+                            </div>
+                            <div class="home-cat-fields">
+                                <div class="ad-field">
+                                    <label>Kart Başlığı (TR)</label>
+                                    <input type="text" class="ad-input" data-hcat-title="${esc(catObj.cat)}" value="${esc(catObj.title)}">
+                                </div>
+                                <div class="ad-field">
+                                    <label>Kategorideki Üründen Kapak Fotoğrafı Seç</label>
+                                    <select class="ad-select" data-hcat-pick="${esc(catObj.cat)}">
+                                        <option value="">-- Örnek ürün seçin veya aşağıya yükleyin --</option>
+                                        ${imgOptions}
+                                    </select>
+                                </div>
+                                <div class="ad-field ad-field-full">
+                                    <label>Kart Açıklaması (TR)</label>
+                                    <textarea class="ad-textarea" rows="2" data-hcat-desc="${esc(catObj.cat)}">${esc(catObj.desc)}</textarea>
+                                </div>
+                                <div class="ad-field ad-field-full">
+                                    <label>Görsel Yolu veya Yükle</label>
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                                        <input type="text" class="ad-input" style="flex:1;min-width:200px;" data-hcat-img="${esc(catObj.cat)}" value="${esc(catObj.image)}">
+                                        <label class="ad-btn" style="cursor:pointer;">
+                                            <i class="fa-solid fa-upload"></i> Fotoğraf Yükle
+                                            <input type="file" accept="image/*" data-hcat-file="${esc(catObj.cat)}" hidden>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
                 })
                 .join('');
         }
 
+        renderFeaturedProductsEditor(sc);
+
         const sumEl = document.getElementById('sc-sync-summary');
         if (sumEl) {
-            const counts = {
-                handles: state.products.filter((p) => p.category === 'handles').length,
-                hinges: state.products.filter((p) => p.category === 'hinges').length,
-                locks: state.products.filter((p) => p.category === 'locks').length,
-                knobs: state.products.filter((p) => p.category === 'knobs').length,
-                chemicals: state.products.filter((p) => p.category === 'chemicals').length,
-            };
-            const fp = state.products.find((p) => p.id === sc.featuredProductId) || state.products[0];
+            const visibleCats = sc.homeCategories.filter((c) => c.visible !== false).length;
             sumEl.innerHTML = `
                 <strong><i class="fa-solid fa-rotate"></i> Otomatik Senkronizasyon Aktif:</strong>
-                Canlı sitedeki sayılar kataloğunuzla otomatik güncellenir →
-                <strong>Toplam ${state.products.length} model</strong>
-                (Kapı Kolu: ${counts.handles}, Menteşe: ${counts.hinges}, Kilit: ${counts.locks}, Mobilya Kulpu: ${counts.knobs}, Kimyasal: ${counts.chemicals})
-                ${fp ? `· Vitrin Ürünü: <strong>${esc(fp.name)}</strong> (${fp.showPrice ? Number(fp.priceAyna || 0) + ' ₺' : 'Teklif Al'})` : ''}.
+                <strong>Toplam ${state.products.length} ürün</strong> ·
+                Ana sayfada <strong>${visibleCats}</strong> kategori kartı + <strong>${sc.featuredProducts.length}</strong> öne çıkan vitrin ürünü gösteriliyor.
             `;
         }
     }
 
     function syncPagesInputsToCatalog() {
-        if (!state.catalog || !document.getElementById('sc-hero-title-tr')) return;
+        if (!state.catalog || !document.getElementById('sc-collections-title')) return;
         const val = (id) => document.getElementById(id)?.value.trim() ?? '';
+        const sc = getNormalizedSiteContent();
+
+        sc.homeCategories = sc.homeCategories.map((c) => {
+            const cat = c.cat;
+            const titleEl = document.querySelector(`[data-hcat-title="${cat}"]`);
+            const descEl = document.querySelector(`[data-hcat-desc="${cat}"]`);
+            const imgEl = document.querySelector(`[data-hcat-img="${cat}"]`);
+            const visEl = document.querySelector(`[data-hcat-visible="${cat}"]`);
+            return {
+                cat,
+                title: titleEl ? titleEl.value.trim() || c.title : c.title,
+                desc: descEl ? descEl.value.trim() : c.desc,
+                image: imgEl ? imgEl.value.trim() || c.image : c.image,
+                visible: visEl ? !!visEl.checked : c.visible !== false,
+            };
+        });
+
+        sc.featuredProducts = sc.featuredProducts.map((f, idx) => {
+            const bEl = document.querySelector(`[data-feat-badge="${idx}"]`);
+            const dEl = document.querySelector(`[data-feat-desc="${idx}"]`);
+            return {
+                productId: f.productId,
+                badge: bEl ? bEl.value.trim() : f.badge || '',
+                customDesc: dEl ? dEl.value.trim() : f.customDesc || '',
+            };
+        });
+
         state.catalog.siteContent = {
             announcement: val('sc-announcement'),
-            heroTitleTr: val('sc-hero-title-tr') || DEFAULT_SITE_CONTENT.heroTitleTr,
-            heroTitleEn: val('sc-hero-title-en') || DEFAULT_SITE_CONTENT.heroTitleEn,
-            heroTitleAr: val('sc-hero-title-ar') || DEFAULT_SITE_CONTENT.heroTitleAr,
-            featuredProductId: val('sc-featured-pid') || 'troy-brawo',
-            showFeaturedCard: !!document.getElementById('sc-show-featured')?.checked,
-            aboutTitle: val('sc-about-title') || DEFAULT_SITE_CONTENT.aboutTitle,
-            aboutP1: val('sc-about-p1') || DEFAULT_SITE_CONTENT.aboutP1,
-            aboutP2: val('sc-about-p2') || DEFAULT_SITE_CONTENT.aboutP2,
+            collectionsTitle: val('sc-collections-title') || DEFAULT_SITE_CONTENT.collectionsTitle,
             collectionsSub: val('sc-collections-sub') || DEFAULT_SITE_CONTENT.collectionsSub,
             productsTitle: val('sc-products-title') || DEFAULT_SITE_CONTENT.productsTitle,
             productsSub: val('sc-products-sub') || DEFAULT_SITE_CONTENT.productsSub,
-            phone: val('sc-phone') || DEFAULT_SITE_CONTENT.phone,
-            email: val('sc-email') || DEFAULT_SITE_CONTENT.email,
-            address: val('sc-address') || DEFAULT_SITE_CONTENT.address,
-            hours: val('sc-hours') || DEFAULT_SITE_CONTENT.hours,
-            instagram: val('sc-instagram') || DEFAULT_SITE_CONTENT.instagram,
+            homeCategories: sc.homeCategories,
+            featuredProducts: sc.featuredProducts,
         };
+
         const freeShip = Number(document.getElementById('sc-free-ship')?.value);
         const shipFee = Number(document.getElementById('sc-ship-fee')?.value);
         if (Number.isFinite(freeShip) && freeShip >= 0) state.catalog.freeShippingThreshold = freeShip;
@@ -1062,21 +1222,83 @@
         });
 
         // Save preview, site content & Publish buttons
-        document.getElementById('tab-pages')?.addEventListener('input', () => {
+        document.getElementById('tab-pages')?.addEventListener('input', (e) => {
+            const imgInp = e.target.closest('[data-hcat-img]');
+            if (imgInp) {
+                const prev = document.querySelector(`[data-hcat-preview="${imgInp.dataset.hcatImg}"]`);
+                if (prev) prev.src = imgInp.value.trim();
+            }
             syncPagesInputsToCatalog();
             state.dirty = true;
             renderKPIs();
         });
-        document.getElementById('tab-pages')?.addEventListener('change', () => {
+        document.getElementById('tab-pages')?.addEventListener('change', async (e) => {
+            const pick = e.target.closest('[data-hcat-pick]');
+            if (pick && pick.value) {
+                const cat = pick.dataset.hcatPick;
+                const imgInp = document.querySelector(`[data-hcat-img="${cat}"]`);
+                const prev = document.querySelector(`[data-hcat-preview="${cat}"]`);
+                if (imgInp) imgInp.value = pick.value;
+                if (prev) prev.src = pick.value;
+            }
+            const fileInp = e.target.closest('[data-hcat-file]');
+            if (fileInp && fileInp.files?.[0]) {
+                const cat = fileInp.dataset.hcatFile;
+                const dataUrl = await compressImageFileToDataUrl(fileInp.files[0]);
+                const imgInp = document.querySelector(`[data-hcat-img="${cat}"]`);
+                const prev = document.querySelector(`[data-hcat-preview="${cat}"]`);
+                if (imgInp) imgInp.value = dataUrl;
+                if (prev) prev.src = dataUrl;
+            }
+            const visChk = e.target.closest('[data-hcat-visible]');
+            if (visChk) {
+                visChk.closest('.home-cat-row')?.classList.toggle('is-hidden', !visChk.checked);
+            }
             syncPagesInputsToCatalog();
             state.dirty = true;
             renderKPIs();
+        });
+        document.getElementById('btn-add-featured')?.addEventListener('click', () => {
+            const pid = document.getElementById('sc-add-featured-select')?.value;
+            if (!pid) return;
+            syncPagesInputsToCatalog();
+            const sc = getNormalizedSiteContent();
+            if (!sc.featuredProducts.some((f) => f.productId === pid)) {
+                sc.featuredProducts.push({ productId: pid, badge: '', customDesc: '' });
+                state.catalog.siteContent = sc;
+                state.dirty = true;
+                renderKPIs();
+                loadPagesEditorInputs();
+                showToast('Ürün vitrine eklendi.');
+            }
+        });
+        document.getElementById('sc-featured-list')?.addEventListener('click', (e) => {
+            const up = e.target.closest('[data-feat-up]');
+            const down = e.target.closest('[data-feat-down]');
+            const del = e.target.closest('[data-feat-del]');
+            if (!up && !down && !del) return;
+            syncPagesInputsToCatalog();
+            const sc = getNormalizedSiteContent();
+            if (up) {
+                const i = Number(up.dataset.featUp);
+                if (i > 0) [sc.featuredProducts[i - 1], sc.featuredProducts[i]] = [sc.featuredProducts[i], sc.featuredProducts[i - 1]];
+            } else if (down) {
+                const i = Number(down.dataset.featDown);
+                if (i < sc.featuredProducts.length - 1) [sc.featuredProducts[i], sc.featuredProducts[i + 1]] = [sc.featuredProducts[i + 1], sc.featuredProducts[i]];
+            } else if (del) {
+                const i = Number(del.dataset.featDel);
+                sc.featuredProducts.splice(i, 1);
+            }
+            state.catalog.siteContent = sc;
+            state.dirty = true;
+            renderKPIs();
+            loadPagesEditorInputs();
         });
         document.getElementById('btn-save-site-content')?.addEventListener('click', () => {
             syncPagesInputsToCatalog();
             saveLocalPreview();
             loadPagesEditorInputs();
-            showToast('Sayfa & ana sayfa ayarları önizlemeye kaydedildi!');
+            showToast('Ana sayfa vitrin değişiklikleri önizlemeye kaydedildi!');
         });
         document.getElementById('btn-save-preview')?.addEventListener('click', () => {
             syncPagesInputsToCatalog();

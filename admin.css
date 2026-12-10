@@ -531,6 +531,82 @@ dialog::backdrop {
     color: var(--ad-dark);
 }
 
+.home-cat-editor-list,
+.featured-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.home-cat-row {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 14px;
+    padding: 14px;
+    border: 1px solid var(--ad-border);
+    border-radius: 10px;
+    background: #fafaf8;
+    align-items: start;
+}
+
+.home-cat-row.is-hidden {
+    opacity: 0.56;
+    background: #f3f3f1;
+}
+
+.home-cat-thumb {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--ad-border);
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.home-cat-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.featured-row {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid rgba(197, 160, 89, 0.45);
+    border-radius: 10px;
+    background: #fffdf8;
+    align-items: start;
+}
+
+.featured-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--ad-border);
+    border-radius: 8px;
+    padding: 3px;
+}
+
+.featured-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+@media (max-width: 720px) {
+    .home-cat-row,
+    .featured-row {
+        grid-template-columns: 1fr;
+    }
+    .home-cat-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
 .ad-toast {
     position: fixed;
     bottom: 24px;

@@ -1928,6 +1928,59 @@
         renderCatalog();
     }
 
+    const DEFAULT_HOME_CATEGORIES = [
+        {
+            cat: 'handles',
+            titleTr: 'Kapı Kolları',
+            titleEn: 'Door Handles',
+            titleAr: 'مقابض الأبواب',
+            descTr: 'Alüminyum, Zamak ve Paslanmaz çelik serilerde Aynalı/Rozetli ve Oda/Yale/WC seçenekleri.',
+            descEn: 'Aluminum, Zamak, and Stainless Steel series with Plate/Rosette and Room/Yale/WC options.',
+            descAr: 'سلاسل الألومنيوم والزاماك والفولاذ المقاوم للصدأ.',
+            image: 'public/images/catalog/troy/osmanli-ayna.jpg',
+        },
+        {
+            cat: 'hinges',
+            titleTr: 'Menteşe Çeşitleri',
+            titleEn: 'Hinges',
+            titleAr: 'المفصلات',
+            descTr: 'Cumbalı, okka, yönsüz, pomel, kelebek ve kuyruklu alüminyum & çelik menteşeler.',
+            descEn: 'Aluminum and steel butt, pomel, butterfly, and strap hinges.',
+            descAr: 'مفصلات ألومنيوم وفولاذ عالية التحمل.',
+            image: 'public/images/catalog/hinges/2004.jpg',
+        },
+        {
+            cat: 'locks',
+            titleTr: 'Kilit & Barel Sistemleri',
+            titleEn: 'Locks & Barrels',
+            titleAr: 'الأقفال والأسطوانات',
+            descTr: '40/45mm gömme kapı kilitleri, pirinç güvenlik barelleri ve elektrikli otomatlar.',
+            descEn: '40/45mm mortise locks, brass security cylinders, and electric rim locks.',
+            descAr: 'أقفال غاطسة وأسطوانات أمان نحاسية.',
+            image: 'public/images/catalog/locks/ym-609.jpg',
+        },
+        {
+            cat: 'knobs',
+            titleTr: 'Mobilya Kulpları',
+            titleEn: 'Furniture Handles',
+            titleAr: 'مقابض الأثاث',
+            descTr: "96mm'den 512mm'ye kadar Krom, İnox ve Mat Siyah alüminyum mobilya kulpları.",
+            descEn: 'Aluminum furniture pulls from 96mm to 512mm in Chrome, Inox, and Matte Black.',
+            descAr: 'مقابض أثاث من الألومنيوم بمقاسات متعددة.',
+            image: 'public/images/catalog/knobs/4025.jpg',
+        },
+        {
+            cat: 'chemicals',
+            titleTr: 'Boya & Yapı Kimyasalları',
+            titleEn: 'Paints & Chemicals',
+            titleAr: 'الدهانات والكيماويات',
+            descTr: 'Sprey boyalar, endüstriyel tinerler, hızlı yapıştırıcılar, silikon ve köpükler.',
+            descEn: 'Spray paints, industrial thinners, rapid adhesives, silicones, and foams.',
+            descAr: 'بخاخات الطلاء والمذيبات والمواد اللاصقة والسيليكون.',
+            image: 'public/images/catalog/chemicals/rex-akrilik-400.jpg',
+        },
+    ];
+
     function applySiteContent() {
         if (!state.catalog) return;
         const sc = state.catalog.siteContent || {};
@@ -1957,50 +2010,27 @@
             annEl.remove();
         }
 
-        // 2. Editable Hero / About / Collections / Products text overrides
-        const applyFieldText = (id, trVal, enVal, arVal) => {
+        // 2. Variable Showcase & Products Headers
+        const applyFieldText = (id, trVal) => {
             const el = document.getElementById(id);
             if (!el) return;
             if (trVal) el.setAttribute('data-tr', trVal);
-            if (enVal) el.setAttribute('data-en', enVal);
-            if (arVal) el.setAttribute('data-ar', arVal);
-            const active = (lang === 'en' && el.getAttribute('data-en')) || (lang === 'ar' && el.getAttribute('data-ar')) || el.getAttribute('data-tr');
+            const active =
+                (lang === 'en' && el.getAttribute('data-en')) ||
+                (lang === 'ar' && el.getAttribute('data-ar')) ||
+                el.getAttribute('data-tr');
             if (active) el.textContent = active;
         };
-        applyFieldText('home-hero-title', sc.heroTitleTr, sc.heroTitleEn, sc.heroTitleAr);
-        applyFieldText('home-about-title', sc.aboutTitle);
-        applyFieldText('home-about-p1', sc.aboutP1);
-        applyFieldText('home-about-p2', sc.aboutP2);
+        applyFieldText('home-collections-title', sc.collectionsTitle);
         applyFieldText('home-collections-sub', sc.collectionsSub);
         applyFieldText('products-page-title', sc.productsTitle);
         applyFieldText('products-page-sub', sc.productsSub);
 
-        // 3. Auto-sync model & category counts on index.html
+        // 3. Auto-sync model & color stats on index.html
         const statModels = document.getElementById('home-stat-models');
         if (statModels) statModels.textContent = `${totalCount}`;
         const statColors = document.getElementById('home-stat-colors');
         if (statColors) statColors.textContent = `${colorCount}`;
-
-        document.querySelectorAll('[data-home-cat-count]').forEach((tag) => {
-            const cat = tag.dataset.homeCatCount;
-            const n = state.products.filter((p) => p.category === cat).length;
-            let txtTr = `${n} Model`;
-            let txtEn = `${n} Models`;
-            let txtAr = `${n} موديلاً`;
-            if (cat === 'handles') {
-                txtTr = `${n} Model · ${colorCount} Renk`;
-                txtEn = `${n} Models · ${colorCount} Colors`;
-                txtAr = `${n} موديلاً · ${colorCount} لوناً`;
-            } else if (cat === 'chemicals') {
-                txtTr = `${n} Model · Rexon`;
-                txtEn = `${n} Models · Rexon`;
-                txtAr = `${n} موديلاً · ريكسون`;
-            }
-            tag.setAttribute('data-tr', txtTr);
-            tag.setAttribute('data-en', txtEn);
-            tag.setAttribute('data-ar', txtAr);
-            tag.textContent = lang === 'en' ? txtEn : lang === 'ar' ? txtAr : txtTr;
-        });
 
         const allBtnLbl = document.getElementById('home-all-catalog-label');
         if (allBtnLbl) {
@@ -2027,38 +2057,92 @@
             shipDesc.textContent = lang === 'en' ? sEn : lang === 'ar' ? sAr : sTr;
         }
 
-        // 5. Auto-sync Featured Product Card on index.html
-        const featCard = document.getElementById('home-featured-card');
-        if (featCard) {
-            if (sc.showFeaturedCard === false || state.products.length === 0) {
-                featCard.style.display = 'none';
-            } else {
-                const fp =
-                    state.products.find((p) => p.id === (sc.featuredProductId || 'troy-brawo')) ||
-                    state.products.find((p) => p.showPrice) ||
-                    state.products[0];
-                if (!fp) {
-                    featCard.style.display = 'none';
-                } else {
-                    featCard.style.display = '';
+        // 5. Dynamic Home Showcase Grid (5 editable category cards + N featured products)
+        const homeGrid = document.getElementById('home-collections-grid');
+        if (homeGrid) {
+            const savedCats = Array.isArray(sc.homeCategories) ? sc.homeCategories : [];
+            const viewModelsLabel = lang === 'en' ? 'View Models' : lang === 'ar' ? 'عرض الموديلات' : 'Modelleri Gör';
+
+            const catCardsHtml = DEFAULT_HOME_CATEGORIES.map((def) => {
+                const custom = savedCats.find((x) => x && x.cat === def.cat) || {};
+                if (custom.visible === false) return '';
+                const count = state.products.filter((p) => p.category === def.cat).length;
+                let tagTxt = `${count} ${lang === 'en' ? 'Models' : lang === 'ar' ? 'موديلاً' : 'Model'}`;
+                if (def.cat === 'handles') {
+                    tagTxt =
+                        lang === 'en'
+                            ? `${count} Models · ${colorCount} Colors`
+                            : lang === 'ar'
+                                ? `${count} موديلاً · ${colorCount} لوناً`
+                                : `${count} Model · ${colorCount} Renk`;
+                } else if (def.cat === 'chemicals') {
+                    tagTxt = `${count} ${lang === 'en' ? 'Models · Rexon' : lang === 'ar' ? 'موديلاً · ريكسون' : 'Model · Rexon'}`;
+                }
+
+                const titleTxt =
+                    custom.title && custom.title !== def.titleTr
+                        ? custom.title
+                        : lang === 'en'
+                            ? def.titleEn
+                            : lang === 'ar'
+                                ? def.titleAr
+                                : custom.title || def.titleTr;
+                const descTxt =
+                    custom.desc && custom.desc !== def.descTr
+                        ? custom.desc
+                        : lang === 'en'
+                            ? def.descEn
+                            : lang === 'ar'
+                                ? def.descAr
+                                : custom.desc || def.descTr;
+                const imgSrc = custom.image || def.image;
+
+                return `<a href="products.html?cat=${esc(def.cat)}" class="collection-card">
+                    <div class="collection-img-wrap">
+                        <img src="${esc(imgSrc)}" alt="${esc(titleTxt)}" loading="lazy">
+                    </div>
+                    <div class="collection-body">
+                        <span class="collection-tag">${esc(tagTxt)}</span>
+                        <h3>${esc(titleTxt)}</h3>
+                        <p>${esc(descTxt)}</p>
+                        <span class="collection-link"><span>${esc(viewModelsLabel)}</span> <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </a>`;
+            }).join('');
+
+            let featList = [];
+            if (Array.isArray(sc.featuredProducts)) {
+                featList = sc.featuredProducts;
+            } else if (sc.showFeaturedCard !== false) {
+                featList = [{ productId: sc.featuredProductId || 'troy-brawo', badge: '', customDesc: '' }];
+            }
+
+            const featCardsHtml = featList
+                .map((entry) => {
+                    const fp = state.products.find((p) => p.id === entry.productId);
+                    if (!fp) return '';
                     const isPriced = !!fp.showPrice;
-                    const badgeTxt = isPriced
-                        ? lang === 'en' ? 'Available Online' : lang === 'ar' ? 'متاح أونلاين' : 'Online Satışta'
-                        : lang === 'en' ? 'Featured Model' : lang === 'ar' ? 'موديل مميز' : 'Öne Çıkan Model';
+                    const badgeTxt = entry.badge
+                        ? entry.badge
+                        : isPriced
+                            ? lang === 'en' ? 'Available Online' : lang === 'ar' ? 'متاح أونلاين' : 'Online Satışta'
+                            : lang === 'en' ? 'Featured Model' : lang === 'ar' ? 'موديل مميز' : 'Öne Çıkan Model';
                     const pName = trProductName(fp);
                     const codeLine = `${fp.code}${fp.rozetCode ? ' · ' + fp.rozetCode : ''}`;
                     const priceShort = new Intl.NumberFormat('tr-TR').format(Number(fp.priceAyna || 0));
-                    const descTxt = isPriced
-                        ? lang === 'en'
-                            ? `Configure options and add to cart starting from ${formatTRY(fp.priceAyna)}.`
-                            : lang === 'ar'
-                                ? `اختر المواصفات وأضف إلى السلة ابتداءً من ${formatTRY(fp.priceAyna)}.`
-                                : `${formatTRY(fp.priceAyna)} fiyatından başlayan seçeneklerle hemen inceleyip sepete ekleyin.`
-                        : lang === 'en'
-                            ? 'Select dimensions/finishes and request a quick manufacturer quote.'
-                            : lang === 'ar'
-                                ? 'اختر المواصفات واطلب عرض سعر مباشر من المصنع.'
-                                : 'Hemen seçeneklerini belirleyip doğrudan fabrika teklifi talep edin.';
+                    const descTxt = entry.customDesc
+                        ? entry.customDesc
+                        : isPriced
+                            ? lang === 'en'
+                                ? `Configure options and add to cart starting from ${formatTRY(fp.priceAyna)}.`
+                                : lang === 'ar'
+                                    ? `اختر المواصفات وأضف إلى السلة ابتداءً من ${formatTRY(fp.priceAyna)}.`
+                                    : `${formatTRY(fp.priceAyna)} fiyatından başlayan seçeneklerle hemen inceleyip sepete ekleyin.`
+                            : lang === 'en'
+                                ? 'Select dimensions/finishes and request a quick manufacturer quote.'
+                                : lang === 'ar'
+                                    ? 'اختر المواصفات واطلب عرض سعر مباشر من المصنع.'
+                                    : 'Hemen seçeneklerini belirleyip doğrudan fabrika teklifi talep edin.';
                     const btnTxt = isPriced
                         ? lang === 'en'
                             ? `Configure & Buy (${priceShort} ₺)`
@@ -2070,7 +2154,8 @@
                             : lang === 'ar'
                                 ? 'اختر واطلب عرض سعر'
                                 : 'Seç & Teklif Al';
-                    featCard.innerHTML = `
+
+                    return `<div class="collection-card collection-card-featured">
                         <div class="collection-img-wrap">
                             <img src="${esc(fp.image || fp.imageAyna || '')}" alt="${esc(pName)}" loading="lazy">
                             <span class="ecom-badge-mat">${esc(badgeTxt)}</span>
@@ -2082,41 +2167,12 @@
                             <button type="button" class="btn btn-primary" data-quick-brawo="${esc(fp.id)}" style="width:100%;padding:10px 14px;font-size:0.84rem;">
                                 ${esc(btnTxt)}
                             </button>
-                        </div>`;
-                }
-            }
-        }
+                        </div>
+                    </div>`;
+                })
+                .join('');
 
-        // 6. Contact & Footer info sync
-        if (sc.address) {
-            document.querySelectorAll('[data-site-address]').forEach((el) => {
-                el.setAttribute('data-tr', sc.address);
-                if (lang === 'tr') el.textContent = sc.address;
-            });
-        }
-        if (sc.phone) {
-            const cleanTel = sc.phone.replace(/[^+\d]/g, '');
-            document.querySelectorAll('[data-site-phone]').forEach((el) => {
-                el.textContent = sc.phone;
-                if (cleanTel) el.setAttribute('href', `tel:${cleanTel}`);
-            });
-        }
-        if (sc.email) {
-            document.querySelectorAll('[data-site-email]').forEach((el) => {
-                el.textContent = sc.email;
-                el.setAttribute('href', `mailto:${sc.email}`);
-            });
-        }
-        if (sc.hours) {
-            document.querySelectorAll('[data-site-hours]').forEach((el) => {
-                el.setAttribute('data-tr', sc.hours);
-                if (lang === 'tr') el.textContent = sc.hours;
-            });
-        }
-        if (sc.instagram) {
-            document.querySelectorAll('[data-site-instagram]').forEach((el) => {
-                el.setAttribute('href', sc.instagram);
-            });
+            homeGrid.innerHTML = catCardsHtml + featCardsHtml;
         }
     }
 
