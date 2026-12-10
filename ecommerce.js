@@ -395,6 +395,7 @@
         pageSize: 24,
         visibleCount: 24,
         cart: [],
+        isLocalPreview: false,
         activeProduct: null,
         modalSel: {
             mountType: 'ayna',
@@ -534,6 +535,7 @@
                 const override = JSON.parse(overrideRaw);
                 if (override && Array.isArray(override.products)) {
                     data = { ...base, ...override };
+                    state.isLocalPreview = true;
                 }
             }
         } catch (err) {
@@ -1922,12 +1924,30 @@
         renderCatalog();
     }
 
+    function renderPreviewBanner() {
+        if (!state.isLocalPreview || document.getElementById('mmzara-preview-banner')) return;
+        const banner = document.createElement('div');
+        banner.id = 'mmzara-preview-banner';
+        banner.className = 'preview-mode-banner';
+        banner.setAttribute('role', 'status');
+        banner.innerHTML = `
+            <span><i class="fa-solid fa-eye"></i> Admin Önizleme Modu (Sadece sizin tarayıcınızda görünür)</span>
+            <button type="button" class="preview-reset-btn" id="mmzara-exit-preview-btn">Canlıya Dön</button>
+        `;
+        document.body.appendChild(banner);
+        document.getElementById('mmzara-exit-preview-btn')?.addEventListener('click', () => {
+            localStorage.removeItem(LS_OVERRIDE_KEY);
+            location.reload();
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
         setupDialogFallback();
         loadCart();
         bindEvents();
         try {
             await loadCatalog();
+            renderPreviewBanner();
             applyUrlFilters();
             syncStaticStoreLabels();
             if (document.getElementById('ecom-grid')) {

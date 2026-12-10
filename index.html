@@ -308,6 +308,10 @@
 
                     <div class="contact-form-column">
                         <form class="contact-form" id="contact-form">
+                            <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                                <label for="form-website">Website</label>
+                                <input type="text" id="form-website" name="_honey" tabindex="-1" autocomplete="off">
+                            </div>
                             <div class="form-group">
                                 <label for="form-name" data-tr="Adınız Soyadınız" data-ar="الاسم الكامل" data-en="Your Name">Adınız Soyadınız</label>
                                 <input type="text" id="form-name" name="name" autocomplete="name" required placeholder="Örn. Ahmet Yılmaz">
@@ -325,6 +329,13 @@
                             <div class="form-group">
                                 <label for="form-message" data-tr="Mesajınız" data-ar="رسالتك" data-en="Your Message">Mesajınız</label>
                                 <textarea id="form-message" name="message" rows="5" required placeholder="Taleplerinizi veya sormak istediklerinizi yazınız..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="form-human-answer" data-tr="Güvenlik Doğrulaması" data-en="Security Verification" data-ar="التحقق الأمني">Güvenlik Doğrulaması</label>
+                                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                    <span id="form-human-question" style="font-weight:700;padding:10px 14px;border-radius:6px;background:var(--color-light);border:1px solid var(--color-border);font-size:0.9rem;user-select:none;"></span>
+                                    <input type="number" id="form-human-answer" inputmode="numeric" required placeholder="?" style="max-width:110px;">
+                                </div>
                             </div>
                             <button type="submit" class="btn btn-primary btn-block" id="form-submit">
                                 <span data-tr="Mesajı Gönder" data-en="Send Message" data-ar="إرسال الرسالة">Mesajı Gönder</span> <i class="fa-solid fa-paper-plane"></i>

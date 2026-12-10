@@ -30,9 +30,9 @@
             <button type="submit" class="ad-btn ad-btn-gold" style="justify-content:center;padding:11px;">
                 <i class="fa-solid fa-right-to-bracket"></i> Panele Giriş Yap
             </button>
-            <p id="login-error" style="color:#dc2626;font-size:0.8rem;display:none;">Hatalı şifre. Varsayılan şifre: <code>mmzara2026</code></p>
+            <p id="login-error" style="color:#dc2626;font-size:0.8rem;display:none;">Hatalı şifre.</p>
             <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--ad-muted);">
-                <span>İlk giriş şifresi: <code>mmzara2026</code></span>
+                <span><i class="fa-solid fa-lock"></i> Yetkili Girişi</span>
                 <a href="index.html" style="color:var(--ad-dark);font-weight:600;">Mağazaya Dön</a>
             </div>
         </form>
@@ -175,7 +175,11 @@
                         </p>
                         <div class="ad-field">
                             <label for="gh-token">GitHub Personal Access Token</label>
-                            <input type="password" id="gh-token" class="ad-input" placeholder="ghp_xxxxxxxxxxxx">
+                            <input type="password" id="gh-token" class="ad-input" placeholder="github_pat_..." autocomplete="off">
+                            <label style="display:flex;align-items:center;gap:8px;font-size:0.76rem;color:var(--ad-muted);cursor:pointer;margin-top:4px;font-weight:500;">
+                                <input type="checkbox" id="gh-remember-token">
+                                <span>Token'ı bu cihazda hatırla (yalnızca kişisel cihazınızda açın; kapalıyken sekme kapanınca silinir)</span>
+                            </label>
                         </div>
                         <div class="ad-field">
                             <label for="gh-repo">Depo (Owner/Repo)</label>
@@ -187,6 +191,7 @@
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;">
                             <button type="button" class="ad-btn ad-btn-gold" id="btn-gh-save-publish">Token Kaydet &amp; Yayınla</button>
+                            <button type="button" class="ad-btn" id="btn-gh-clear-token" style="color:#b91c1c;">Token'ı Temizle</button>
                             <button type="button" class="ad-btn" id="btn-export-json"><i class="fa-solid fa-download"></i> products.json İndir</button>
                             <label class="ad-btn" style="cursor:pointer;">
                                 <i class="fa-solid fa-upload"></i> JSON İçe Aktar

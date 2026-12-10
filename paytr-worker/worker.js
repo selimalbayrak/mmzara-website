@@ -439,6 +439,33 @@ async function handleCallback(request, env) {
   });
 }
 
+async function handleAdminLogin(request, env, origin) {
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
+    return jsonResponse({ ok: false, reason: "Yetkisiz kaynak (Origin)." }, 403, origin);
+  }
+
+  const adminPassword = (env.ADMIN_PASSWORD || "").trim();
+  if (!adminPassword) {
+    return jsonResponse({ ok: false, configured: false }, 200, origin);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, configured: true }, 400, origin);
+  }
+
+  const password = typeof body?.password === "string" ? body.password : "";
+  if (!password) {
+    return jsonResponse({ ok: false, configured: true }, 401, origin);
+  }
+
+  const isValid = await timingSafeStringEqual(password, adminPassword);
+  console.log(JSON.stringify({ event: "admin_login_attempt", success: isValid }));
+  return jsonResponse({ ok: isValid, configured: true }, isValid ? 200 : 401, origin);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -456,10 +483,15 @@ export default {
           testMode: env.PAYTR_TEST_MODE === "0" ? "0" : "1",
           secretsConfigured: Boolean(env.PAYTR_MERCHANT_ID && env.PAYTR_MERCHANT_KEY && env.PAYTR_MERCHANT_SALT),
           serverPriceVerification: true,
+          adminAuthConfigured: Boolean((env.ADMIN_PASSWORD || "").trim()),
         },
         200,
         origin
       );
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/admin/login") {
+      return handleAdminLogin(request, env, origin);
     }
 
     if (request.method === "POST" && url.pathname === "/api/paytr/token") {

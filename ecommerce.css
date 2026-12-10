@@ -1728,3 +1728,40 @@ html[dir="rtl"] .cart-dialog {
     font-size: 0.84rem;
     line-height: 1.5;
 }
+
+/* Admin Local Preview Indicator Banner */
+.preview-mode-banner {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1950;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: calc(100vw - 32px);
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fef3c7;
+    border: 1.5px solid #f59e0b;
+    color: #78350f;
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.preview-reset-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid #d97706;
+    background: #ffffff;
+    color: #78350f;
+    font-family: var(--font-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.preview-reset-btn:hover {
+    background: #fffbeb;
+}

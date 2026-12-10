@@ -41,6 +41,10 @@ document.addEventListener('DOMContentLoaded', () => {
             pauseVideo: 'Videoyu Durdur',
             playVideo: 'Videoyu Oynat',
             mailSubject: 'MMZARA Metal Web Sitesi - Teklif / İletişim Talebi',
+            wrongCaptcha: 'Güvenlik sorusu cevabı hatalı. Lütfen işlemi tekrar yanıtlayın.',
+            tooFast: 'Lütfen formu doldurmak için birkaç saniye bekleyip tekrar gönderin.',
+            rateLimit: 'Az önce mesaj gönderdiniz. Yeni bir mesaj için lütfen biraz bekleyin.',
+            spamBlocked: 'Mesajınızda çok fazla bağlantı bulunduğu için otomatik engellendi. Lütfen e-posta ile ulaşın.',
         },
         en: {
             placeholderName: 'e.g. John Doe',
@@ -55,6 +59,10 @@ document.addEventListener('DOMContentLoaded', () => {
             pauseVideo: 'Pause Video',
             playVideo: 'Play Video',
             mailSubject: 'MMZARA Metal Website - Quote / Contact Request',
+            wrongCaptcha: 'Security verification answer is incorrect. Please try the new question.',
+            tooFast: 'Please take a few seconds to complete the form before submitting.',
+            rateLimit: 'You just sent a message. Please wait a moment before sending another.',
+            spamBlocked: 'Your message was blocked because it contains too many links.',
         },
         ar: {
             placeholderName: 'مثال: أحمد محمد',
@@ -69,6 +77,10 @@ document.addEventListener('DOMContentLoaded', () => {
             pauseVideo: 'إيقاف الفيديو',
             playVideo: 'تشغيل الفيديو',
             mailSubject: 'موقع MMZARA Metal - طلب عرض سعر / تواصل',
+            wrongCaptcha: 'إجابة التحقق الأمني غير صحيحة. يرجى المحاولة مرة أخرى.',
+            tooFast: 'يرجى الانتظار بضع ثوانٍ قبل إرسال النموذج.',
+            rateLimit: 'لقد أرسلت رسالة للتو. يرجى الانتظار قليلاً قبل الإرسال مجدداً.',
+            spamBlocked: 'تم حظر الرسالة لاحتوائها على روابط كثيرة.',
         },
     };
 
@@ -262,6 +274,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const SS_LAST_SUBMIT_KEY = 'mmzara_contact_last_submit';
+    const formLoadedAt = Date.now();
+    let expectedHumanSum = 0;
+
+    function refreshHumanChallenge() {
+        const qEl = document.getElementById('form-human-question');
+        const ansEl = document.getElementById('form-human-answer');
+        const a = Math.floor(Math.random() * 8) + 2;
+        const b = Math.floor(Math.random() * 9) + 1;
+        expectedHumanSum = a + b;
+        if (qEl) qEl.textContent = `${a} + ${b} = ?`;
+        if (ansEl) ansEl.value = '';
+    }
+
+    refreshHumanChallenge();
+
     if (contactForm && formStatus) {
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -269,15 +297,54 @@ document.addEventListener('DOMContentLoaded', () => {
             const submitBtn = contactForm.querySelector('button[type="submit"]');
             const originalBtnHtml = submitBtn.innerHTML;
 
+            const honeyVal = document.getElementById('form-website')?.value.trim() || '';
+            if (honeyVal) {
+                formStatus.className = 'form-message-status success';
+                formStatus.textContent = t.formSuccess;
+                contactForm.reset();
+                refreshHumanChallenge();
+                return;
+            }
+
+            if (Date.now() - formLoadedAt < 2500) {
+                formStatus.className = 'form-message-status error';
+                formStatus.textContent = t.tooFast;
+                return;
+            }
+
+            const lastSent = Number(sessionStorage.getItem(SS_LAST_SUBMIT_KEY) || 0);
+            if (lastSent && Date.now() - lastSent < 45000) {
+                formStatus.className = 'form-message-status error';
+                formStatus.textContent = t.rateLimit;
+                return;
+            }
+
+            const userAnswer = Number(document.getElementById('form-human-answer')?.value);
+            if (!Number.isFinite(userAnswer) || userAnswer !== expectedHumanSum) {
+                formStatus.className = 'form-message-status error';
+                formStatus.textContent = t.wrongCaptcha;
+                refreshHumanChallenge();
+                return;
+            }
+
             const formData = new FormData(contactForm);
             const data = {};
             formData.forEach((value, key) => {
-                data[key] = value;
+                if (key !== '_honey') data[key] = value;
             });
+
+            const msgText = String(data.message || '');
+            const urlMatches = msgText.match(/(https?:\/\/|www\.)/gi) || [];
+            if (urlMatches.length >= 3 || /\b(viagra|cialis|casino|crypto\s*signal|porn|seo\s*service)\b/i.test(msgText)) {
+                formStatus.className = 'form-message-status error';
+                formStatus.textContent = t.spamBlocked;
+                return;
+            }
+
             data._subject = t.mailSubject;
             data._replyto = data.email || '';
             data._template = 'table';
-            data._captcha = 'false';
+            data._honey = '';
 
             const mailtoUrl = buildMailtoHref();
             const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
@@ -305,9 +372,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 .then((response) => response.json().then((res) => ({ ok: response.ok, res })))
                 .then(({ ok, res }) => {
                     if (ok && (res.success === 'true' || res.success === true)) {
+                        sessionStorage.setItem(SS_LAST_SUBMIT_KEY, String(Date.now()));
                         formStatus.classList.add('success');
                         formStatus.textContent = t.formSuccess;
                         contactForm.reset();
+                        refreshHumanChallenge();
                     } else {
                         throw new Error(res?.message || 'FormSubmit error');
                     }

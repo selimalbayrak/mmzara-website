@@ -7,7 +7,11 @@
     const LS_PAYMENT_KEY = 'mmzara_payment_config';
     const LS_PASS_HASH_KEY = 'mmzara_admin_pass_hash';
     const LS_GH_KEY = 'mmzara_github_cfg';
+    const SS_GH_TOKEN_KEY = 'mmzara_github_session_token';
     const SS_AUTH_KEY = 'mmzara_admin_authed';
+    const SS_FAIL_KEY = 'mmzara_admin_login_fails';
+    const ADMIN_AUTH_URL = 'https://mmzara-paytr.mmzara.workers.dev/api/admin/login';
+    const FALLBACK_PASS_HASH = '988ab381875918f6c9c8810128e0be75070229b305e701fe31d55cad92367dad';
 
     const state = {
         catalog: null,
@@ -58,9 +62,24 @@
     }
 
     async function verifyPassword(input) {
+        if (window.location.protocol !== 'file:') {
+            try {
+                const res = await fetch(ADMIN_AUTH_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: input }),
+                });
+                const json = await res.json().catch(() => null);
+                if (json && json.configured === true) {
+                    return Boolean(json.ok);
+                }
+            } catch {
+                // Fall back to local hash verification when offline
+            }
+        }
         const inputHash = await sha256(input);
         const storedHash = localStorage.getItem(LS_PASS_HASH_KEY);
-        const targetHash = storedHash || (await sha256('mmzara2026'));
+        const targetHash = storedHash || FALLBACK_PASS_HASH;
         return inputHash === targetHash;
     }
 
@@ -262,7 +281,7 @@
             .map((o, idx) => {
                 const dt = new Date(o.createdAt).toLocaleString('tr-TR');
                 const itemsStr = (o.items || [])
-                    .map((it) => `${it.qty}x ${it.name} (${it.variant}) [${it.sku}]`)
+                    .map((it) => `${esc(it.qty)}x ${esc(it.name)} (${esc(it.variant)}) [${esc(it.sku)}]`)
                     .join('<br>');
                 return `<tr>
                     <td><strong>${esc(o.id)}</strong></td>
@@ -303,9 +322,14 @@
 
     async function publishToGitHub() {
         const ghCfg = JSON.parse(localStorage.getItem(LS_GH_KEY) || '{}');
-        const token = document.getElementById('gh-token')?.value.trim() || ghCfg.token || '';
+        const token =
+            document.getElementById('gh-token')?.value.trim() ||
+            sessionStorage.getItem(SS_GH_TOKEN_KEY) ||
+            ghCfg.token ||
+            '';
         const repo = document.getElementById('gh-repo')?.value.trim() || ghCfg.repo || 'selimalbayrak/mmzara-website';
         const branch = document.getElementById('gh-branch')?.value.trim() || ghCfg.branch || 'main';
+        const rememberToken = !!document.getElementById('gh-remember-token')?.checked;
 
         if (!token) {
             showToast('Lütfen önce Ayarlar sekmesinden GitHub Token girin.');
@@ -313,7 +337,12 @@
             return;
         }
 
-        localStorage.setItem(LS_GH_KEY, JSON.stringify({ token, repo, branch }));
+        sessionStorage.setItem(SS_GH_TOKEN_KEY, token);
+        const storedGh = { repo, branch };
+        if (rememberToken) {
+            storedGh.token = token;
+        }
+        localStorage.setItem(LS_GH_KEY, JSON.stringify(storedGh));
         saveLocalPreview();
 
         const apiUrl = `https://api.github.com/repos/${repo}/contents/data/products.json`;
@@ -565,7 +594,11 @@
     function loadSettingsInputs() {
         try {
             const gh = JSON.parse(localStorage.getItem(LS_GH_KEY) || '{}');
-            if (gh.token) document.getElementById('gh-token').value = gh.token;
+            const sessionTok = sessionStorage.getItem(SS_GH_TOKEN_KEY) || '';
+            const activeTok = sessionTok || gh.token || '';
+            if (activeTok) document.getElementById('gh-token').value = activeTok;
+            const rememberChk = document.getElementById('gh-remember-token');
+            if (rememberChk) rememberChk.checked = Boolean(gh.token);
             if (gh.repo) document.getElementById('gh-repo').value = gh.repo;
             if (gh.branch) document.getElementById('gh-branch').value = gh.branch;
 
@@ -818,6 +851,22 @@
         document.getElementById('btn-publish-github')?.addEventListener('click', publishToGitHub);
         document.getElementById('btn-gh-save-publish')?.addEventListener('click', publishToGitHub);
 
+        document.getElementById('btn-gh-clear-token')?.addEventListener('click', () => {
+            sessionStorage.removeItem(SS_GH_TOKEN_KEY);
+            try {
+                const gh = JSON.parse(localStorage.getItem(LS_GH_KEY) || '{}');
+                delete gh.token;
+                localStorage.setItem(LS_GH_KEY, JSON.stringify(gh));
+            } catch {
+                localStorage.removeItem(LS_GH_KEY);
+            }
+            const tokInp = document.getElementById('gh-token');
+            const remChk = document.getElementById('gh-remember-token');
+            if (tokInp) tokInp.value = '';
+            if (remChk) remChk.checked = false;
+            showToast('GitHub token bu tarayıcıdan temizlendi.');
+        });
+
         document.getElementById('btn-export-json')?.addEventListener('click', () => {
             const blob = new Blob([JSON.stringify(buildCatalogPayload(), null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
@@ -879,6 +928,7 @@
 
         document.getElementById('btn-logout')?.addEventListener('click', () => {
             sessionStorage.removeItem(SS_AUTH_KEY);
+            sessionStorage.removeItem(SS_GH_TOKEN_KEY);
             location.reload();
         });
     }
@@ -893,13 +943,43 @@
 
         document.getElementById('login-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            let failState = { count: 0, lockUntil: 0 };
+            try {
+                failState = JSON.parse(sessionStorage.getItem(SS_FAIL_KEY) || '{"count":0,"lockUntil":0}');
+            } catch {
+                failState = { count: 0, lockUntil: 0 };
+            }
+
+            if (failState.lockUntil && Date.now() < failState.lockUntil) {
+                const remSec = Math.ceil((failState.lockUntil - Date.now()) / 1000);
+                if (errEl) {
+                    errEl.textContent = `Çok fazla hatalı deneme. Lütfen ${remSec} saniye bekleyin.`;
+                    errEl.style.display = 'block';
+                }
+                return;
+            }
+
             const pwd = document.getElementById('login-password').value;
             if (await verifyPassword(pwd)) {
+                sessionStorage.removeItem(SS_FAIL_KEY);
                 sessionStorage.setItem(SS_AUTH_KEY, '1');
-                document.getElementById('login-error').style.display = 'none';
+                if (errEl) errEl.style.display = 'none';
                 await initDashboard();
             } else {
-                document.getElementById('login-error').style.display = 'block';
+                const nextCount = (failState.count || 0) + 1;
+                const nextState =
+                    nextCount >= 5
+                        ? { count: 0, lockUntil: Date.now() + 60_000 }
+                        : { count: nextCount, lockUntil: 0 };
+                sessionStorage.setItem(SS_FAIL_KEY, JSON.stringify(nextState));
+                if (errEl) {
+                    errEl.textContent =
+                        nextState.lockUntil > 0
+                            ? 'Çok fazla hatalı deneme. Lütfen 60 saniye bekleyin.'
+                            : 'Hatalı şifre.';
+                    errEl.style.display = 'block';
+                }
             }
         });
     });
