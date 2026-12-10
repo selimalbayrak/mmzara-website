@@ -476,11 +476,11 @@
             const parsed = raw ? JSON.parse(raw) : {};
             return {
                 provider: parsed.provider || 'paytr',
-                mode: parsed.mode || 'test',
+                mode: parsed.mode || 'live',
                 endpointUrl: (parsed.endpointUrl || '').trim() || DEFAULT_PAYTR_TOKEN_URL,
             };
         } catch {
-            return { provider: 'paytr', mode: 'test', endpointUrl: DEFAULT_PAYTR_TOKEN_URL };
+            return { provider: 'paytr', mode: 'live', endpointUrl: DEFAULT_PAYTR_TOKEN_URL };
         }
     }
 
