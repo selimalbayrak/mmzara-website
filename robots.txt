@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /odeme-basarili.html
+Disallow: /odeme-hata.html
+
+Sitemap: https://mmzara.com/sitemap.xml

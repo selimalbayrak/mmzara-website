@@ -1801,3 +1801,167 @@ html[dir="rtl"] .cart-dialog {
 .site-announcement-close:hover {
     opacity: 1;
 }
+
+/* SEO Breadcrumb, Category Pills, Buying Guide & Native <details> FAQ */
+.seo-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--color-light-muted);
+    margin-bottom: 18px;
+}
+
+.seo-breadcrumb a {
+    color: var(--color-dark);
+    font-weight: 600;
+}
+
+.seo-breadcrumb a:hover {
+    color: var(--color-primary-dark);
+}
+
+.seo-cat-nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.seo-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    color: var(--color-dark);
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: var(--transition-fast);
+}
+
+.seo-cat-pill:hover,
+.seo-cat-pill.active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-alpha);
+    color: var(--color-dark);
+}
+
+.seo-guide-section {
+    padding: 56px 24px;
+    background: #ffffff;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.seo-guide-grid {
+    max-width: var(--container-width);
+    margin: 24px auto 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.seo-guide-card {
+    background: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.seo-guide-card h3 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+    color: var(--color-dark);
+}
+
+.seo-guide-card p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--color-light-muted);
+}
+
+.seo-faq-section {
+    padding: 72px 24px;
+    background: var(--color-light);
+    border-top: 1px solid var(--color-border);
+}
+
+.seo-faq-list {
+    max-width: 860px;
+    margin: 28px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.seo-faq-list details {
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 16px 20px;
+}
+
+.seo-faq-list summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--color-dark);
+    cursor: pointer;
+}
+
+.seo-faq-list summary::-webkit-details-marker {
+    display: none;
+}
+
+.seo-faq-list summary::before {
+    content: "";
+    inline-size: 0.65em;
+    block-size: 0.65em;
+    flex-shrink: 0;
+    border-right: 2px solid var(--color-primary-dark);
+    border-bottom: 2px solid var(--color-primary-dark);
+    transform: rotate(-45deg);
+}
+
+html[dir="rtl"] .seo-faq-list summary::before {
+    transform: rotate(135deg);
+}
+
+.seo-faq-list details[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .seo-faq-list summary::before {
+        transition: transform 0.2s ease;
+    }
+    .seo-faq-list details::details-content {
+        transition: block-size 0.28s ease-in-out, content-visibility 0.28s ease-in-out allow-discrete;
+    }
+}
+
+.seo-faq-list details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+}
+
+.seo-faq-list details:not([open])::details-content {
+    block-size: 0;
+}
+
+.seo-faq-list details p {
+    margin-top: 12px;
+    padding-left: 22px;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--color-light-muted);
+}

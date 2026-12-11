@@ -1799,6 +1799,13 @@
             }
         });
 
+        document.getElementById('seo-static-grid')?.addEventListener('click', (e) => {
+            const trigger = e.target.closest('[data-open-pid]');
+            if (trigger) {
+                openProductModal(trigger.dataset.openPid);
+            }
+        });
+
         document.addEventListener('click', (e) => {
             const quickBtn = e.target.closest('[data-quick-brawo]');
             if (quickBtn) {
@@ -2096,8 +2103,15 @@
                                 ? def.descAr
                                 : custom.desc || def.descTr;
                 const imgSrc = custom.image || def.image;
+                const seoPageMap = {
+                    handles: 'kapi-kolu.html',
+                    hinges: 'mentese.html',
+                    locks: 'kilit-barel.html',
+                    knobs: 'mobilya-kulpu.html',
+                };
+                const catHref = seoPageMap[def.cat] || `products.html?cat=${esc(def.cat)}`;
 
-                return `<a href="products.html?cat=${esc(def.cat)}" class="collection-card">
+                return `<a href="${esc(catHref)}" class="collection-card">
                     <div class="collection-img-wrap">
                         <img src="${esc(imgSrc)}" alt="${esc(titleTxt)}" loading="lazy">
                     </div>
